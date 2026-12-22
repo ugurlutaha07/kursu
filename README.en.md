@@ -19,9 +19,9 @@ Browse lessons, documentaries and how to videos by topic. The rest stays out of 
 
 <br>
 
-<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4"><img src="docs/tanitim-en.webp" alt="Kürsü in 30 seconds: pick a topic, watch, take notes, review" width="860"></a>
+<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4"><img src="docs/tanitim-en.webp" alt="Kürsü in 35 seconds: pick a topic, watch, take notes, review" width="860"></a>
 
-<sub>A silent 30 second tour. [Watch full screen](https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4)</sub>
+<sub>A silent 35 second tour. [Watch full screen](https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4)</sub>
 
 </div>
 

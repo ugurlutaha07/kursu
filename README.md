@@ -19,9 +19,9 @@ Türkçe &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Tanıtım sayfas
 
 <br>
 
-<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4"><img src="docs/tanitim-tr.webp" alt="Kürsü'nün 30 saniyelik tanıtımı: konu seç, izle, not al, tekrar et" width="860"></a>
+<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4"><img src="docs/tanitim-tr.webp" alt="Kürsü'nün 35 saniyelik tanıtımı: konu seç, izle, not al, tekrar et" width="860"></a>
 
-<sub>30 saniyelik tanıtım, sessizdir. [Tam ekran izle](https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4)</sub>
+<sub>35 saniyelik tanıtım, sessizdir. [Tam ekran izle](https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4)</sub>
 
 </div>
 
