@@ -102,6 +102,25 @@ Kayıt yok, sunucu yok. Kitaplığın ve notların kendi cihazında durur, ister
 
 </div>
 
+## Ekran görüntüleri
+
+<table>
+<tr>
+<td width="50%"><img src="docs/ekran/1-arama-tr.webp" alt="Konu sayfası"><br><sub><b>Konu sayfası</b> · açık tema</sub></td>
+<td width="50%"><img src="docs/ekran/2-izleme-tr.webp" alt="İzlerken not alma"><br><sub><b>İzlerken not alma</b> · koyu tema</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/ekran/3-konu-tr.webp" alt="Matematik dalı"><br><sub><b>Matematik dalı</b> · açık tema</sub></td>
+<td width="50%"><img src="docs/ekran/4-tekrar-tr.webp" alt="Tekrar"><br><sub><b>Tekrar</b> · koyu tema</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/ekran/5-notlar-tr.webp" alt="Notlar"><br><sub><b>Notlar</b> · açık tema</sub></td>
+<td width="50%"><img src="docs/ekran/6-ayarlar-tr.webp" alt="Ayarlar"><br><sub><b>Ayarlar</b> · koyu tema</sub></td>
+</tr>
+</table>
+
+<sub>Görüntülerdeki videolar örnektir. Bütün görüntüler <a href="docs/ekran">docs/ekran</a> klasöründe.</sub>
+
 ## İndirme ve kurulum
 
 <table>
@@ -180,6 +199,19 @@ Tarayıcılar YouTube'da doğrudan aramaya izin vermediği için iPhone sürüm�
 
 </details>
 
+<details>
+<summary><b>Sorun giderme</b></summary>
+
+- **Mac "hasarlı" derse:** Kürsü'yü Uygulamalar klasörüne taşı, Terminal'e şunu yapıştır, sonra yeniden aç:
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/Kürsü.app"
+  ```
+- **Aradığın video çıkmıyorsa:** Listenin altındaki elenenlere bak, oradan geri alabilirsin. Çok şey eleniyorsa Ayarlar'da süzgecin sıkı olmadığını kontrol et.
+- **Liste boş geliyorsa ya da video açılmıyorsa:** İnternetini kontrol et ve yeni sürüm var mı bak. YouTube düzenini değiştirdiğinde güncelleme gerekebilir.
+- **Google girişi kabul etmiyorsa:** Giriş yapmadan izleyebilirsin. Ayarlar'dan videoların tarayıcında açılmasını da seçebilirsin.
+
+</details>
+
 ## Sık sorulanlar
 
 **Ücretli mi, üyelik gerekiyor mu?**<br>
@@ -207,6 +239,19 @@ Bir şey çalışmazsa [buradan yaz](https://github.com/ugurlutaha07/kursu/issue
 ---
 
 # Teknik bilgiler
+
+### Nasıl çalışır
+
+```mermaid
+flowchart LR
+    A[Konu ya da arama] --> B[YouTube sonuçları]
+    B --> C{Süzgeç}
+    C -->|Öğretiyor| D[Listede]
+    C -->|Öğretmiyor| E[Elenenler]
+    E -->|Tek tıkla geri al| D
+    D --> F[YouTube oynatıcısı]
+    F --> G[(Notlar ve kitaplık, kendi cihazında)]
+```
 
 ### Süzgeç nasıl karar verir
 
@@ -290,3 +335,20 @@ Yeni bir konu eklemek için [`Topics.swift`](Sources/KursuCore/Topics.swift) dos
 ## Lisans
 
 [MIT](LICENSE) © 2026 Taha Uğurlu
+
+<br>
+
+---
+
+<div align="center">
+
+## Geliştirici
+
+**Taha Uğurlu**
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Taha%20U%C4%9Furlu-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/taha-u%C4%9Furlu-367229434) [![GitHub](https://img.shields.io/badge/GitHub-ugurlutaha07-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ugurlutaha07)
+
+İşine yaradıysa depoya bir yıldız bırak. Bir şey bozuk çıkarsa ya da aklına bir fikir gelirse **[buradan yaz](https://github.com/ugurlutaha07/kursu/issues)**.<br>
+İyi dersler.
+
+</div>

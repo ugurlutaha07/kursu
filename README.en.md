@@ -102,6 +102,25 @@ No sign up, no server. Your library and notes stay on your device, and you can b
 
 </div>
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/ekran/1-arama-en.webp" alt="Search"><br><sub><b>Search</b> · light theme</sub></td>
+<td width="50%"><img src="docs/ekran/2-izleme-en.webp" alt="Taking notes while watching"><br><sub><b>Taking notes while watching</b> · dark theme</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/ekran/3-konu-en.webp" alt="The mathematics field"><br><sub><b>The mathematics field</b> · light theme</sub></td>
+<td width="50%"><img src="docs/ekran/4-tekrar-en.webp" alt="Review"><br><sub><b>Review</b> · dark theme</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/ekran/5-notlar-en.webp" alt="Notes"><br><sub><b>Notes</b> · light theme</sub></td>
+<td width="50%"><img src="docs/ekran/6-ayarlar-en.webp" alt="Settings"><br><sub><b>Settings</b> · dark theme</sub></td>
+</tr>
+</table>
+
+<sub>The videos shown are samples. All screenshots are in <a href="docs/ekran">docs/ekran</a>.</sub>
+
 ## Download and install
 
 <table>
@@ -180,6 +199,19 @@ Browsers do not allow searching YouTube directly, so the iPhone version searches
 
 </details>
 
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+- **If the Mac says the app is damaged:** move Kürsü into Applications, paste this into Terminal, then open it again:
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/Kürsü.app"
+  ```
+- **If a video you want is missing:** look at the filtered results below the list and bring it back from there. If too much is left out, check in Settings that the filter is not strict.
+- **If a list is empty or a video does not open:** check your connection and look for a new version. YouTube layout changes can require an update.
+- **If Google refuses the sign in:** you can watch without signing in, or choose in Settings to open videos in your browser.
+
+</details>
+
 ## Common questions
 
 **Does it cost anything? Do I need an account?**<br>
@@ -207,6 +239,19 @@ If something does not work, [tell me here](https://github.com/ugurlutaha07/kursu
 ---
 
 # Technical details
+
+### How it works
+
+```mermaid
+flowchart LR
+    A[Topic or search] --> B[YouTube results]
+    B --> C{Filter}
+    C -->|Teaches| D[In the list]
+    C -->|Does not teach| E[Filtered out]
+    E -->|Bring back with one click| D
+    D --> F[YouTube player]
+    F --> G[(Notes and library, on your device)]
+```
 
 ### How the filter decides
 
@@ -290,3 +335,20 @@ To add a topic, add a line to [`Topics.swift`](Sources/KursuCore/Topics.swift). 
 ## License
 
 [MIT](LICENSE) © 2026 Taha Uğurlu
+
+<br>
+
+---
+
+<div align="center">
+
+## Developer
+
+**Taha Uğurlu**
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Taha%20U%C4%9Furlu-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/taha-u%C4%9Furlu-367229434) [![GitHub](https://img.shields.io/badge/GitHub-ugurlutaha07-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ugurlutaha07)
+
+If it helped you, leave a star. If something breaks or you have an idea, **[write here](https://github.com/ugurlutaha07/kursu/issues)**.<br>
+Enjoy learning.
+
+</div>
