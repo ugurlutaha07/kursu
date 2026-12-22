@@ -20,10 +20,9 @@ struct WatchView: View {
                     if let i = player.current { details(i).padding(.horizontal, 20) }
                 }.frame(maxHeight: .infinity, alignment: .top)
             }
-            if model.showSide { Divider(); panel.frame(width: 310) }
+            if model.showSide { Color.line.frame(width: 1); panel.frame(width: 320) }
         }
         .navigationTitle(player.current?.title ?? "")
-        .toolbar { ToolbarItem { Button { model.showSide.toggle() } label: { Label(L("Yan panel", "Side Panel"), systemImage: "sidebar.right") } } }
         .onAppear { side = player.queue == nil ? .notes : .lessons }
         .onChange(of: player.queue) { if player.queue == nil { side = .notes } }
         .onChange(of: model.noteFocus) { side = .notes }
@@ -31,7 +30,7 @@ struct WatchView: View {
     private func details(_ i: Item) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(i.title).font(.title3.weight(.semibold)).lineLimit(1).textSelection(.enabled)
+                Text(i.title).font(.title(18)).lineLimit(1).textSelection(.enabled)
                 Spacer()
                 if !model.signedIn { Button(player.isAd ? L("Premium'un varsa giriş yap", "Have Premium? Sign In") : L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.plain).fontWeight(.medium).foregroundStyle(Color.brand) }
             }
@@ -41,19 +40,19 @@ struct WatchView: View {
                 Menu {
                     ForEach([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], id: \.self) { r in Toggle(rateName(r), isOn: Binding { player.rate == r } set: { _ in player.setRate(r); model.library.preferences.rate = r }) }
                 } label: { Text(rateName(player.rate)).monospacedDigit() }.fixedSize().help(L("Oynatma hızı", "Playback speed"))
-                Button { player.pictureInPicture() } label: { Label(L("Küçük pencerede izle", "Picture in Picture"), systemImage: "pip.enter") }.labelStyle(.iconOnly).help(L("Küçük pencerede izle", "Picture in Picture"))
-                Button { model.toggleLike(i) } label: { Label(L("Beğen", "Like"), systemImage: model.isLiked(i) ? "heart.fill" : "heart").foregroundStyle(model.isLiked(i) ? Color.brand : .primary) }
-                Button { model.toggleLater(i) } label: { Label(L("Sonra izle", "Watch Later"), systemImage: model.isLater(i) ? "bookmark.fill" : "bookmark") }.labelStyle(.iconOnly).help(L("Sonra izle", "Watch Later"))
-                Menu { CollectionPicker(item: i) } label: { Label(L("Koleksiyona ekle", "Add to Collection"), systemImage: "folder.badge.plus") }.labelStyle(.iconOnly).fixedSize().help(L("Koleksiyona ekle", "Add to collection"))
-                Menu { ItemMenu(item: i) } label: { Label(L("Diğer", "More"), systemImage: "ellipsis") }.labelStyle(.iconOnly).menuIndicator(.hidden).fixedSize()
-            }.controlSize(.large)
+                IconButton(L("Küçük pencerede izle", "Picture in Picture"), "picture-in-picture") { player.pictureInPicture() }
+                Button { model.toggleLike(i) } label: { Label(L("Beğen", "Like"), icon: model.isLiked(i) ? "heart-filled" : "heart").foregroundStyle(model.isLiked(i) ? Color.brand : .primary) }
+                IconButton(L("Sonra izle", "Watch Later"), model.isLater(i) ? "bookmark-filled" : "bookmark", on: model.isLater(i)) { model.toggleLater(i) }
+                Menu { CollectionPicker(item: i) } label: { Sym("folder-plus", size: 18) }.accessibilityLabel(L("Koleksiyona ekle", "Add to Collection")).buttonStyle(GhostStyle()).menuIndicator(.hidden).fixedSize().help(L("Koleksiyona ekle", "Add to collection"))
+                Menu { ItemMenu(item: i) } label: { Sym("dots-vertical", size: 18) }.accessibilityLabel(L("Diğer", "More")).buttonStyle(GhostStyle()).menuIndicator(.hidden).fixedSize()
+            }.menuStyle(.button)
         }
     }
     private func rateName(_ r: Double) -> String { r.formatted(.number.locale(Locale(identifier: model.lang.rawValue))) + "×" }
     private var panel: some View {
         VStack(spacing: 0) {
             if player.queue != nil {
-                Picker("", selection: $side) { Text(L("Videolar", "Videos")).tag(Side.lessons); Text(L("Notlar", "Notes")).tag(Side.notes) }.pickerStyle(.segmented).labelsHidden().padding(12)
+                Seg($side, wide: true, [(.lessons, L("Videolar", "Videos")), (.notes, L("Notlar", "Notes"))]).padding(12)
             }
             if side == .lessons, let q = player.queue { lessons(q) } else { NotesPanel() }
         }
@@ -72,17 +71,17 @@ private struct TroubleCard: View {
     let text: String
     var body: some View {
         VStack(spacing: 12) {
-            Text(player.refused ? L("YouTube bu videoyu açmadı", "YouTube did not open this video") : L("Video oynatılamadı", "The video could not be played")).font(.title(26))
+            Text(player.refused ? L("YouTube bu videoyu açmadı", "YouTube did not open this video") : L("Video oynatılamadı", "The video could not be played")).font(.title(22))
             if !text.isEmpty { Text(text).opacity(0.75).multilineTextAlignment(.center).lineLimit(4) }
             if player.refused, !model.signedIn { Text(L("YouTube, giriş yapmadan izlemeyi bir süreliğine sınırlayabiliyor. Hesabınla giriş yap ya da biraz sonra yeniden dene.", "YouTube sometimes limits watching without an account for a while. Sign in, or try again later.")).multilineTextAlignment(.center) }
             HStack {
-                if player.refused, !model.signedIn { Button(L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.borderedProminent) }
+                if player.refused, !model.signedIn { Button(L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.main) }
                 if let i = player.current {
                     Button(L("Yeniden dene", "Try Again")) { model.play(i, in: player.queue, at: player.time) }
                     Button(L("Tarayıcıda aç", "Open in Browser")) { NSWorkspace.shared.open(i.url) }
                 }
             }.padding(.top, 4)
-        }.controlSize(.large).foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black).environment(\.colorScheme, .dark)
+        }.foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black).environment(\.colorScheme, .dark)
     }
 }
 
@@ -91,10 +90,10 @@ private struct EndCard: View {
     @Environment(PlayerController.self) private var player
     var body: some View {
         VStack(spacing: 14) {
-            Text(L("Video bitti", "Finished")).font(.title(30))
+            Text(L("Video bitti", "Finished")).font(.title(24))
             if let n = player.next {
                 Text(n.title).opacity(0.8).lineLimit(2).multilineTextAlignment(.center)
-                Button { model.play(n, in: player.queue) } label: { Label(L("Sonraki video", "Next Video"), systemImage: "play.fill") }.buttonStyle(.borderedProminent)
+                Button { model.play(n, in: player.queue) } label: { Label(L("Sonraki video", "Next Video"), icon: "player-play") }.buttonStyle(.main)
             }
             if let i = player.current {
                 HStack {
@@ -103,7 +102,7 @@ private struct EndCard: View {
                 }
             }
         }
-        .controlSize(.large).foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.92)).environment(\.colorScheme, .dark)
+        .foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.92)).environment(\.colorScheme, .dark)
     }
 }
 
@@ -122,9 +121,9 @@ private struct NotesPanel: View {
                 ScrollView { LazyVStack(alignment: .leading, spacing: 0) { ForEach(notes) { n in NoteRow(note: n) { player.seek(Double(n.time)) } delete: { if let i = player.current { model.library.removeNote(n.id, from: i.id) } } } }.padding(.horizontal, 14).padding(.vertical, 6) }
             }
             VStack(alignment: .trailing, spacing: 8) {
-                TextField(L("\(clock(moment ?? Int(player.time))) anına not yaz", "Write a note at \(clock(moment ?? Int(player.time)))"), text: $text, axis: .vertical).lineLimit(3...8).textFieldStyle(.plain).focused($focused).padding(10).background(Color.paper, in: .rect(cornerRadius: Layout.item, style: .continuous)).overlay { RoundedRectangle(cornerRadius: Layout.item, style: .continuous).strokeBorder(focused ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.separator)) }
+                TextField(L("\(clock(moment ?? Int(player.time))) anına not yaz", "Write a note at \(clock(moment ?? Int(player.time)))"), text: $text, axis: .vertical).lineLimit(3...8).textFieldStyle(.plain).focused($focused).padding(10).background(Color.paper, in: .rect(cornerRadius: Layout.item)).overlay { RoundedRectangle(cornerRadius: Layout.item).strokeBorder(focused ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.separator)) }
                     .onSubmit(add).onChange(of: text) { if text.isEmpty { moment = nil } else if moment == nil { moment = Int(player.time) } }
-                Button(L("Not ekle", "Add Note"), action: add).buttonStyle(.borderedProminent).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button(L("Not ekle", "Add Note"), action: add).buttonStyle(.main).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }.padding(14)
         }
         .onAppear { if model.noteFocus > 0 { focused = true } }.onChange(of: model.noteFocus) { focused = true }

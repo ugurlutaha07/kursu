@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Kürsü: YouTube'un öğreten yanı",
+  "short_name": "Kürsü",
+  "version": "2.2.0",
+  "description": "YouTube'u yalnızca eğitim içeriğiyle, sade bir ekranda izle. Ücretsiz ve açık kaynak.",
+  "homepage_url": "https://github.com/ugurlutaha07/kursu",
+  "minimum_chrome_version": "123",
+  "icons": {"16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png"},
+  "action": {"default_title": "Kürsü'yü aç"},
+  "background": {"service_worker": "arka.js"},
+  "permissions": ["declarativeNetRequestWithHostAccess", "unlimitedStorage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "content_scripts": [{"matches": ["https://www.youtube.com/watch*"], "js": ["player-page.js", "cerceve.js"], "all_frames": true, "world": "MAIN", "run_at": "document_idle"}],
+  "web_accessible_resources": [{"resources": ["index.html"], "matches": ["https://www.youtube.com/*"]}]
+}

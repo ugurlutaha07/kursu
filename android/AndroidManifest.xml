@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ugurlutaha07.kursu">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.software.webview" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:label="@string/app" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="true" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:supportsRtl="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <!-- YouTube uygulamasındaki Paylaş düğmesinden gelen bağlantı -->
+            <intent-filter android:label="@string/open"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+        </activity>
+    </application>
+</manifest>

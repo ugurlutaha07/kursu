@@ -2,3 +2,9 @@
 dist/
 .DS_Store
 *.log
+desktop/node_modules/
+desktop/app/
+desktop/icon.png
+android/.araclar/
+android/.derleme/
+android/imza/

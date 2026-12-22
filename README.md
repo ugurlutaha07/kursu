@@ -1,42 +1,194 @@
 <div align="center">
 
-<img src="build/icon.png" alt="Kürsü" width="128">
+<img src="build/icon.png" alt="Kürsü" width="132">
 
 # Kürsü
 
 **YouTube'un öğreten yanı.**
 
-YouTube'daki öğretici videoları konu konu gezdiren, gerisini eleyen Mac uygulaması.
+Dersleri, belgeselleri ve nasıl yapılır videolarını konu konu gez. Gerisi karşına çıkmaz.
 
-[Türkçe](README.md) · [English](README.en.md)
+Türkçe &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Tanıtım sayfası](https://ugurlutaha07.github.io/kursu/)
 
-<img src="docs/kesfet.png" alt="Keşfet ekranı" width="860">
+<br>
+
+[![Windows](https://img.shields.io/badge/Windows-%C4%B0ndir-0078D4?style=for-the-badge)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows.exe) [![Mac](https://img.shields.io/badge/Mac-%C4%B0ndir-1B1B1F?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) [![Linux](https://img.shields.io/badge/Linux-%C4%B0ndir-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-x86_64.AppImage)<br>
+[![Android](https://img.shields.io/badge/Android-%C4%B0ndir-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Android.apk) [![iPhone](https://img.shields.io/badge/iPhone-A%C3%A7-555555?style=for-the-badge&logo=apple&logoColor=white)](https://ugurlutaha07.github.io/kursu/uygulama/) [![Tarayıcı](https://img.shields.io/badge/Taray%C4%B1c%C4%B1-%C4%B0ndir-C2315A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Uzanti.zip)
+
+![Ücretsiz](https://img.shields.io/badge/fiyat-%C3%BCcretsiz-2ea44f?style=flat-square) ![Kayıt gerekmez](https://img.shields.io/badge/kay%C4%B1t-gerekmez-C2315A?style=flat-square) ![MIT](https://img.shields.io/badge/lisans-MIT-555555?style=flat-square)
+
+<br>
+
+<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4"><img src="docs/tanitim-tr.webp" alt="Kürsü'nün 30 saniyelik tanıtımı: konu seç, izle, not al, tekrar et" width="860"></a>
+
+<sub>30 saniyelik tanıtım, sessizdir. [Tam ekran izle](https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4)</sub>
 
 </div>
 
-## Neden
+<br>
 
-Ekmek yapmayı, gitar çalmayı ya da Python'u öğrenmek için YouTube'a giriyorsun, yan sütunda bambaşka bir şey çıkıyor ve bir saat gidiyor. Kürsü aramanı YouTube'a gönderir, sana yalnızca öğretici olanları gösterir.
+## Kısaca
 
-## Neler var
+Ekmek yapmayı, gitar çalmayı ya da Python'u öğrenmek için YouTube'a giriyorsun. Yan sütunda bambaşka bir şey çıkıyor ve bir saat gidiyor. Kürsü aynı videoları gösterir, ama yalnızca öğretenleri. Öğrenci olman gerekmez; merak ettiğin her şey için.
 
-- **Konular.** Dillerden ev tamiratına, yazılımdan belgesele 18 dal ve 199 alt konu. Her birinde en çok izlenenler, başkalarının hazırladığı oynatma listeleri ve bu yılın videoları.
-- **Eğitim süzgeci.** Sonuçlar YouTube'un kendi kategorisine ve başlığına göre süzülür. Kategori dilden bağımsız olduğu için her dilde çalışır.
-- **Sade izleme.** Öneri, yorum, Shorts ve otomatik oynatma yok. Başka sayfaya geçince video kenar çubuğunda küçük oynatıcıda sürer.
-- **Kitaplık.** Beğeniler, sonra izle, oynatma listeleri, takip ettiğin kanallar ve kendi koleksiyonların. Videoları sürükleyip bırak, sıralarını değiştir.
-- **Dakikalı notlar.** `N` tuşuna bas, yaz. Dakikaya tıklayınca video o ana gider. Notlar Markdown olarak dışa aktarılır.
-- **Tekrar.** Unutmak istemediğin video 1, 7 ve 30 gün sonra yeniden karşına çıkar.
-- **Kaldığın yerden devam.** Yarım kalan videolar açılış ekranında bekler, listelerde neyi bitirdiğin görünür.
-- **Hesabınla izle.** Premium üyeysen giriş yap, videolar reklamsız oynasın. Google uygulama içi girişi kabul etmezse videolar tarayıcında açılabilir.
-- **Küçük pencere.** Video, başka uygulamada çalışırken ekranın köşesinde sürebilir.
-- **Yedek.** Bütün kitaplığını tek dosyaya kaydet, istediğin zaman geri yükle.
-- **Son söz sende.** Yanlış elenen videoyu geri al, bir kanala her zaman izin ver ya da kanalı gizle.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-<img src="docs/dal.png" alt="Yazılım dalı" width="860">
+**Konular hazır**<br>
+Dillerden ev tamiratına, yazılımdan belgesele 18 dal ve 199 konu. Her birinde en çok izlenenler ve hazır oynatma listeleri.
 
-<img src="docs/liste.png" alt="Oynatma listesi" width="860">
+</td>
+<td width="33%" valign="top">
 
-## Süzgeç nasıl karar verir
+**Yalnızca öğreten videolar**<br>
+Aramanı YouTube'da yapar, öğretici olmayanları eler. Her dilde çalışır. Yanlış elenen olursa tek tıkla geri alırsın.
+
+</td>
+<td width="33%" valign="top">
+
+**Dikkatini dağıtan yok**<br>
+Shorts, öneri akışı, yorum ve kendiliğinden açılan video yok. Açtığın dersi izler, çıkarsın.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Dakikalı notlar**<br>
+`N` tuşuna bas, yaz. Nota tıklayınca video o ana döner.
+
+</td>
+<td width="33%" valign="top">
+
+**Unutmadan tekrar**<br>
+Aklında kalmasını istediğin video 1, 7 ve 30 gün sonra yeniden karşına çıkar.
+
+</td>
+<td width="33%" valign="top">
+
+**Kaldığın yerden**<br>
+Yarım bıraktığın videolar açılışta seni bekler. Listelerde hangi derste olduğun görünür.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Kendi kitaplığın**<br>
+Beğeniler, sonra izle, takip ettiğin kanallar ve kendi oluşturduğun koleksiyonlar.
+
+</td>
+<td width="33%" valign="top">
+
+**Köşede izle**<br>
+Başka sayfaya geçince video köşede sürer. Mac'te ayrı bir küçük pencereye de alabilirsin.
+
+</td>
+<td width="33%" valign="top">
+
+**Bilgilerin sende**<br>
+Kayıt yok, sunucu yok. Kitaplığın ve notların kendi cihazında durur, istersen yedeğini alırsın.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<br>
+
+<img src="site/gorsel/kesfet-tr.webp" alt="Konuları renkli kartlarla gösteren açılış ekranı" width="860">
+
+</div>
+
+## İndirme ve kurulum
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Windows 10, 11**<br>
+[Kursu-Windows.exe](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows.exe) dosyasını indir, çift tıkla.<br>Kurmak istemezsen [zip](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows-kurulumsuz.zip).
+
+</td>
+<td width="33%" valign="top">
+
+**Mac**<br>
+[Kursu.dmg](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) dosyasını indir, Kürsü'yü Uygulamalar klasörüne sürükle.<br>macOS 14 ve üstü.
+
+</td>
+<td width="33%" valign="top">
+
+**Linux**<br>
+[AppImage](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-x86_64.AppImage), [ARM için AppImage](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-arm64.AppImage) ya da [deb](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-amd64.deb).<br>AppImage'a çalıştırma izni ver: `chmod +x`
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Android**<br>
+[Kursu-Android.apk](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Android.apk) dosyasını indir, dokun, yükle.<br>Android 8 ve üstü.
+
+</td>
+<td width="33%" valign="top">
+
+**iPhone, iPad**<br>
+[Bu sayfayı](https://ugurlutaha07.github.io/kursu/uygulama/) Safari'de aç, ana ekranına ekle.<br>Adımlar aşağıda.
+
+</td>
+<td width="33%" valign="top">
+
+**Chrome, Edge, Brave**<br>
+[Kursu-Uzanti.zip](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Uzanti.zip) dosyasını indir.<br>Adımlar aşağıda.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>İlk açılışta uyarı çıkarsa</b></summary>
+
+Uygulama ücretli geliştirici sertifikasıyla imzalanmadığı için Windows ve Mac bir kez uyarır.
+
+- **Windows:** "Windows bilgisayarınızı korudu" penceresinde **Ek bilgi**'ye, sonra **Yine de çalıştır**'a bas.
+- **Mac:** **Sistem Ayarları › Gizlilik ve Güvenlik** bölümünde en altta **Yine de Aç**'a bas.
+- **Android:** Telefon sorarsa tarayıcına bilinmeyen uygulama yükleme izni ver.
+
+</details>
+
+<details>
+<summary><b>iPhone'da ana ekrana eklemek</b></summary>
+
+1. [Kürsü'yü](https://ugurlutaha07.github.io/kursu/uygulama/) Safari'de aç.
+2. Sağ alttaki **•••** düğmesine, sonra **Paylaş**'a bas. Eski iOS sürümlerinde Paylaş doğrudan alttadır.
+3. **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye bas. Görünmüyorsa **Daha Fazla**'ya dokun.
+
+<img src="site/gorsel/telefon-tr.webp" alt="Kürsü'nün iPhone görünümü" width="260">
+
+Tarayıcılar YouTube'da doğrudan aramaya izin vermediği için iPhone sürümü hazır bir katalogda arar. YouTube bağlantısı yapıştırırsan onu da açar.
+
+</details>
+
+<details>
+<summary><b>Tarayıcı uzantısını kurmak</b></summary>
+
+1. İndirdiğin zip'i silmeyeceğin bir klasöre çıkar.
+2. Adres çubuğuna `chrome://extensions` yaz ve sağ üstten **Geliştirici modu**nu aç.
+3. **Paketlenmemiş öğe yükle**'ye bas ve klasörü seç.
+
+</details>
+
+Bir şey çalışmazsa [buradan yaz](https://github.com/ugurlutaha07/kursu/issues); hangi cihazda olduğunu eklemen yeterli. İşine yararsa sağ üstten yıldız bırak, başkaları da bulabilsin.
+
+<br>
+
+---
+
+# Teknik bilgiler
+
+### Süzgeç nasıl karar verir
 
 Arama sonuçlarının üstündeki her daire bir sonuçtur: dolan geçti, küçülen elendi.
 
@@ -47,25 +199,15 @@ Arama sonuçlarının üstündeki her daire bir sonuçtur: dolan geçti, küçü
 
 Elenenler nedeniyle birlikte listenin altında durur. Süzgeç kusursuz değildir, kategoriyi videoyu yükleyen kişi seçer.
 
-## YouTube ile ilişkisi
+### YouTube ile ilişkisi
 
-- Videolar YouTube'un kendi izleme sayfasında ve kendi oynatıcısında oynar. Hiçbir video indirilmez, kopyalanmaz ya da yeniden yayınlanmaz.
+- Videolar YouTube'un kendi izleme sayfasında (iPhone'da gömülü oynatıcısında) oynar. Hiçbir video indirilmez, kopyalanmaz ya da yeniden yayınlanmaz.
 - **Video reklamları engellenmez, atlatılmaz.** YouTube'da nasıl oynuyorsa öyle oynar. Premium üyeysen giriş yapabilirsin.
 - Arama sonuçlarındaki sponsorlu kartlar ve izleme sayfasının yan sütunu gösterilmez.
-- Arada sunucu yoktur. İstekler bilgisayarından doğrudan YouTube'a gider. Kitaplığın, notların ve ayarların yalnızca kendi bilgisayarında durur; beğenilerin YouTube hesabına işlenmez.
+- Arada sunucu yoktur. İstekler cihazından doğrudan YouTube'a gider. Kitaplığın, notların ve ayarların yalnızca kendi cihazında durur; beğenilerin YouTube hesabına işlenmez.
 - Google, uygulama içi tarayıcılarda girişi reddedebilir. Uygulama giriş yapmadan da çalışır.
 
 Kürsü bağımsız bir projedir; YouTube ya da Google ile bağlantılı değildir, onlar tarafından onaylanmamıştır. YouTube, Google LLC'nin ticari markasıdır. Kullanırken [YouTube Hizmet Şartları](https://www.youtube.com/t/terms) geçerlidir. Uygulama YouTube'un sayfa düzenini okuduğu için, YouTube düzeni değiştirdiğinde güncelleme gerekebilir.
-
-## Kurulum
-
-macOS 14 veya üstü gerekir. Terminal'e şunu yapıştır, indirip kurar ve açar:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ugurlutaha07/kursu/main/scripts/kur.sh | bash
-```
-
-Terminal kullanmak istemiyorsan [Kursu.dmg](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) dosyasını indir, Kürsü'yü Uygulamalar klasörüne sürükle. Paket Apple tarafından onaylı olmadığı için ilk açılışta uyarı çıkar; Sistem Ayarları › Gizlilik ve Güvenlik bölümünden "Yine de Aç"ı seç.
 
 ### Kaynaktan derlemek
 
@@ -78,9 +220,27 @@ cd kursu
 open "dist/Kürsü.app"
 ```
 
-`swift test` testleri çalıştırır. Windows ve Linux'ta çalışan ilk Electron sürümü `electron-1.0` etiketindedir, artık geliştirilmiyor.
+`swift test` testleri çalıştırır. Diğer sürümler:
 
-## Kısayollar
+| Sürüm | Komut | Gereken |
+| --- | --- | --- |
+| Windows | `cd desktop && npm ci && npm run windows` | Node 22 |
+| Linux | `cd desktop && npm ci && npm run linux` | Node 22 |
+| Android | `./android/derle.sh` | Java 17, Python 3 |
+| Uzantı | `./scripts/uzanti.sh` | |
+| iPhone ve tanıtım sayfası | `node scripts/site.js && node scripts/tanitim.js` | Node 22 |
+
+Ortak arayüzün testleri `node --test Tests/web/core.test.js` ile çalışır.
+
+Mac'te Terminal'le tek satırda kurmak için:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ugurlutaha07/kursu/main/scripts/kur.sh | bash
+```
+
+### Kısayollar
+
+Tablo Mac içindir. Windows, Linux ve uzantıda `Ctrl K` arar, `Alt ←` geri döner; `Boşluk`, `←` `→` ve `N` aynıdır.
 
 | Tuş | İş |
 | --- | --- |
@@ -94,19 +254,18 @@ open "dist/Kürsü.app"
 | `⇧⌘P` | Küçük pencerede izle |
 | `⌘[` | Geri dön |
 
-## Yapı
+### Yapı
 
 | Klasör | Görev |
 | --- | --- |
 | `Sources/KursuCore` | Süzgeç, YouTube okuma, konu ağacı ve kitaplık |
 | `Sources/Kursu` | SwiftUI arayüzü ve oynatıcı |
-| `Tests/KursuCoreTests` | Çekirdek testleri |
+| `web` | Windows, Linux, Android, iPhone ve uzantının ortak arayüzü |
+| `desktop`, `android`, `uzanti` | Her platformun kendi parçası |
+| `site` | Tanıtım sayfası ve iPhone sürümü |
+| `Tests` | Testler |
 
-Yeni bir konu eklemek için [`Topics.swift`](Sources/KursuCore/Topics.swift) dosyasına bir satır, süzgece kendi dilinden sözcük eklemek için [`EducationFilter.swift`](Sources/KursuCore/EducationFilter.swift) dosyasına bakman yeterli.
-
-## Neden ücretsiz
-
-Videolar onları hazırlayanlara ait, yayınlayan da YouTube. Kürsü yalnızca aralarından öğretici olanları bulup sade bir ekranda gösterir. Satılacak bir şey yok: ücret, abonelik ya da uygulamanın kendi reklamı yok.
+Yeni bir konu eklemek için [`Topics.swift`](Sources/KursuCore/Topics.swift) dosyasına bir satır, süzgece kendi dilinden sözcük eklemek için [`EducationFilter.swift`](Sources/KursuCore/EducationFilter.swift) dosyasına bakman yeterli. `python3 scripts/ortak.py` değişikliği diğer sürümlere aktarır.
 
 ## Lisans
 

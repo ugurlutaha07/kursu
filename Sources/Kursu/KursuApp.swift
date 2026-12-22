@@ -11,7 +11,7 @@ import SwiftUI
                 .frame(minWidth: 900, minHeight: 600)
                 .tint(.brand)
         }
-        .defaultSize(width: 1240, height: 820)
+        .defaultSize(width: 1240, height: 820).windowStyle(.hiddenTitleBar)
         .commands { AppCommands(model: model) }
         Settings { SettingsView().environment(model).tint(.brand) }
     }

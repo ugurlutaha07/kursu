@@ -7,7 +7,7 @@ private struct Screen<Content: View, Extra: View>: View {
     @ViewBuilder var extra: Extra
     @ViewBuilder var content: Content
     var body: some View {
-        ScrollView { VStack(alignment: .leading, spacing: 24) { HStack(alignment: .lastTextBaseline) { Text(title).font(.title(34)); Spacer(); extra }; content }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44) }.navigationTitle(title)
+        ScrollView { VStack(alignment: .leading, spacing: 24) { HStack(alignment: .lastTextBaseline) { Text(title).font(.title(28)); Spacer(); extra }; content }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44) }.navigationTitle(title)
     }
 }
 private struct Blank: View {
@@ -27,8 +27,8 @@ struct SavedScreen: View {
         Screen(title: title) {
             if all.count > 1 {
                 HStack {
-                    TextField(L("Listede bul", "Find in List"), text: $find).textFieldStyle(.roundedBorder).frame(width: 170)
-                    Picker(L("Sırala", "Sort"), selection: $sort) { Text(L("Son eklenen", "Recently Added")).tag(Sort.added); Text(L("Başlık", "Title")).tag(Sort.title); Text(L("Kanal", "Channel")).tag(Sort.channel); Text(L("Süre", "Length")).tag(Sort.length) }.labelsHidden().fixedSize()
+                    TextField(L("Listede bul", "Find in List"), text: $find).field().frame(width: 170)
+                    Choice(L("Sırala", "Sort"), $sort, [(.added, L("Son eklenen", "Recently Added")), (.title, L("Başlık", "Title")), (.channel, L("Kanal", "Channel")), (.length, L("Süre", "Length"))])
                 }
             }
         } content: {
@@ -47,7 +47,7 @@ struct ProgressScreen: View {
         Screen(title: L("Devam edenler", "In Progress")) {} content: {
             if l.isEmpty { Blank(title: L("Yarım kalan video yok", "No Unfinished Videos"), icon: "play.circle", help: L("Bir videoyu yarıda bıraktığında buradan devam edersin.", "Videos you start and leave wait here.")) }
             else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220, maximum: 340), spacing: 20, alignment: .top)], spacing: 24) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 216), spacing: 18, alignment: .top)], spacing: 24) {
                     ForEach(l, id: \.item.id) { p in ItemCard(item: p.item, note: L("\(span(p.duration - p.time)) kaldı", "\(span(p.duration - p.time)) left")).overlay(alignment: .topLeading) { ForgetButton(id: p.item.id) } }
                 }
             }
@@ -84,16 +84,16 @@ struct ReviewScreen: View {
     }
     private func group(_ title: String, _ l: [Library.Review], _ today: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.title2.weight(.semibold))
+            Text(title).font(.title(18))
             VStack(spacing: 0) {
                 ForEach(l, id: \.item.id) { r in
                     HStack(spacing: 14) {
                         Button { model.play(r.item, at: 0) } label: { HStack(spacing: 14) { if model.library.preferences.covers { Cover(item: r.item, radius: Layout.small).frame(width: 104) }; VStack(alignment: .leading, spacing: 2) { Text(r.item.title).fontWeight(.semibold).lineLimit(2); Text(note(r)).font(.callout).foregroundStyle(.secondary) }; Spacer(minLength: 0) }.contentShape(.rect) }.buttonStyle(.plain)
                         if today { Button(L("Hatırlıyorum", "I Remember")) { model.library.reviewed(r.item.id) } }
-                        Button(L("Çıkar", "Remove"), systemImage: "xmark") { model.library.reviews[r.item.id] = nil }.labelStyle(.iconOnly).buttonStyle(.borderless).tint(.secondary)
+                        IconButton(L("Çıkar", "Remove"), "x") { model.library.reviews[r.item.id] = nil }
                     }.padding(10)
                 }
-            }.background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
+            }.boxed()
         }
     }
     private func note(_ r: Library.Review) -> String {
@@ -110,9 +110,9 @@ struct CollectionScreen: View {
             let c = model.library.collections[k], queue = PlayerController.Queue(title: c.name, items: c.items), next = c.items.first { model.library.progress[$0.id]?.done != true } ?? c.items.first
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) { Text(c.name).font(.title(34)); if !c.items.isEmpty { Text(L("\(c.items.count) video · \(span(Double(c.items.reduce(0) { $0 + $1.seconds })))", "\(c.items.count) videos · \(span(Double(c.items.reduce(0) { $0 + $1.seconds })))")).foregroundStyle(.secondary) } }
+                    VStack(alignment: .leading, spacing: 2) { Text(c.name).font(.title(28)); if !c.items.isEmpty { Text(L("\(c.items.count) video · \(span(Double(c.items.reduce(0) { $0 + $1.seconds })))", "\(c.items.count) videos · \(span(Double(c.items.reduce(0) { $0 + $1.seconds })))")).foregroundStyle(.secondary) } }
                     Spacer()
-                    if let next { Button { model.play(next, in: queue) } label: { Label(L("Sırayla izle", "Watch in Order"), systemImage: "play.fill") }.buttonStyle(.borderedProminent).controlSize(.large) }
+                    if let next { Button { model.play(next, in: queue) } label: { Label(L("Sırayla izle", "Watch in Order"), icon: "player-play") }.buttonStyle(.main) }
                 }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 14)
                 if c.items.isEmpty { Blank(title: L("Koleksiyon boş", "Empty Collection"), icon: c.icon, help: L("Videoları kenar çubuğundaki koleksiyona sürükle ya da sağ tıklayıp Koleksiyona ekle'yi seç.", "Drag videos onto the collection in the sidebar, or right-click and choose Add to Collection.")); Spacer() }
                 else {
@@ -124,7 +124,7 @@ struct CollectionScreen: View {
                                 VStack(alignment: .leading, spacing: 2) { Text(i.title).fontWeight(.semibold).lineLimit(2); Text(i.channel).font(.callout).foregroundStyle(.secondary) }
                                 Spacer(minLength: 8)
                                 if model.library.progress[i.id]?.done == true { Image(systemName: "checkmark.circle.fill").foregroundStyle(.secondary).accessibilityLabel(L("Bitti", "Finished")) }
-                                Button(L("İzle", "Watch"), systemImage: "play.fill") { model.play(i, in: queue) }.labelStyle(.iconOnly)
+                                IconButton(L("İzle", "Watch"), "player-play") { model.play(i, in: queue) }
                             }.padding(.vertical, 4).contextMenu { Button(L("Koleksiyondan çıkar", "Remove from Collection"), systemImage: "minus.circle") { remove(i) }; Divider(); ItemMenu(item: i) }
                         }
                         .onMove { model.library.collections[k].items.move(fromOffsets: $0, toOffset: $1) }
@@ -144,8 +144,8 @@ struct ChannelsScreen: View {
         Screen(title: L("Kanallar", "Channels")) {} content: {
             if l.isEmpty { Blank(title: L("Takip ettiğin kanal yok", "You Follow No Channels"), icon: "person.2", help: L("Bir videoya sağ tıklayıp Kanala git'i seç, oradan takip et. Yeni videolarını burada görürsün.", "Right-click a video, choose Go to Channel, then follow it. New videos appear here.")) }
             else {
-                ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(l) { c in Button(c.name) { model.path.append(.channel(c)) }.controlSize(.large).contextMenu { Button(L("Takibi bırak", "Unfollow")) { model.toggleFollow(c) } } } } }
-                Text(L("Yeni videolar", "New Videos")).font(.title2.weight(.semibold))
+                ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(l) { c in Button(c.name) { model.path.append(.channel(c)) }.contextMenu { Button(L("Takibi bırak", "Unfollow")) { model.toggleFollow(c) } } } } }
+                Text(L("Yeni videolar", "New Videos")).font(.title(18))
                 FeedGrid(feed: model.feed(.channels(l))).id(l)
             }
         }
@@ -161,14 +161,14 @@ struct NotesScreen: View {
             if EducationFilter.normalize(b.item.title).contains(q) { return b }
             var b = b; b.notes.removeAll { !EducationFilter.normalize($0.text).contains(q) }; return b.notes.isEmpty ? nil : b
         }
-        Screen(title: L("Notlar", "Notes")) { if !all.isEmpty { TextField(L("Notlarda bul", "Find in Notes"), text: $find).textFieldStyle(.roundedBorder).frame(width: 190) } } content: {
+        Screen(title: L("Notlar", "Notes")) { if !all.isEmpty { TextField(L("Notlarda bul", "Find in Notes"), text: $find).field().frame(width: 190) } } content: {
             if all.isEmpty { Blank(title: L("Henüz not yok", "No Notes Yet"), icon: "note.text", help: L("İzlerken N tuşuna basıp not yaz. Not, o dakikayla birlikte kaydedilir.", "Press N while watching to write a note. It is saved with that minute.")) }
             else if books.isEmpty { ContentUnavailableView.search(text: find) }
             ForEach(books, id: \.item.id) { b in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) { VStack(alignment: .leading, spacing: 1) { Text(b.item.title).font(.headline); Text(b.item.channel).font(.callout).foregroundStyle(.secondary) }; Spacer(); Button(L("Dışa aktar", "Export")) { export(b.item.id) } }.padding(.bottom, 4)
                     ForEach(b.notes) { n in Divider(); NoteRow(note: n) { model.play(b.item, at: Double(n.time)) } delete: { model.library.removeNote(n.id, from: b.item.id) } }
-                }.padding(18).background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
+                }.padding(18).boxed()
             }
         }
     }

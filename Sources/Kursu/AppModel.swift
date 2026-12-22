@@ -13,7 +13,17 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     var library: Library { didSet { scheduleSave() } }
     var section: Section? = .explore { didSet { if section != oldValue { path = [] } } }
     var path: [Route] = []
-    var searching = false
+    var searching = false { didSet { if !searching { pick = nil; typed = nil } } }
+    /// Arama önerilerinde klavyeyle seçilen satır ve seçimden önce yazılan metin
+    var pick: Int? { didSet { if pick == nil { typed = nil } } }
+    var typed: String?
+    var hints: [(text: String, icon: String)] {
+        let text = typed ?? query, q = EducationFilter.normalize(text)
+        if text.isEmpty { return (library.searches ?? []).prefix(8).map { ($0, "history") } }
+        guard q.count > 1 else { return [] }
+        return Array(Topic.tree.flatMap { $0.subs(lang) }.filter { EducationFilter.normalize($0.name(lang)).contains(q) }.prefix(6)).map { ($0.name(lang), $0.symbol) }
+    }
+    func show(_ s: Section) { path = []; section = s }
     var query = ""
     var choosingTopics = false
     var welcoming = false

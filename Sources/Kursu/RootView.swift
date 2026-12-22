@@ -6,20 +6,22 @@ struct RootView: View {
     @Environment(PlayerController.self) private var player
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView { Sidebar().navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 300) } detail: {
-            NavigationStack(path: $model.path) {
-                root.navigationDestination(for: Route.self) { destination($0).background(Color.desk) }
+        VStack(spacing: 0) {
+            TopBar()
+            HStack(spacing: 0) {
+                Sidebar().frame(width: 240)
+                NavigationStack(path: $model.path) {
+                    root.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk).navigationDestination(for: Route.self) { destination($0).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk).navigationBarBackButtonHidden() }
+                }
+                .toolbar(.hidden, for: .windowToolbar)
+                .overlay(alignment: .bottomTrailing) { if player.current != nil, model.path.last != .watch { MiniPlayer().padding(20) } }
+                .clipShape(.rect(topLeadingRadius: Layout.panel))
+                .overlay { UnevenRoundedRectangle(topLeadingRadius: Layout.panel).stroke(Color.line).padding(.trailing, -2).padding(.bottom, -2).allowsHitTesting(false) }
             }
-            .background(Color.desk)
         }
-        .searchable(text: $model.query, isPresented: $model.searching, placement: .toolbar, prompt: L("Ne öğrenmek istersen yaz", "Search anything to learn"))
-        .searchSuggestions {
-            if model.query.isEmpty, let recent = model.library.searches, !recent.isEmpty {
-                SwiftUI.Section(L("Son aramalar", "Recent Searches")) { ForEach(recent.prefix(8), id: \.self) { Label($0, systemImage: "clock").searchCompletion($0) } }
-            }
-            ForEach(suggestions) { s in Label(s.name(model.lang), systemImage: s.icon).searchCompletion(s.name(model.lang)) }
-        }
-        .onSubmit(of: .search) { model.search(model.query) }
+        .overlay(alignment: .top) { SearchHints() }
+        .background(Color.frame).ignoresSafeArea().background { WindowFrame(page: [AnyHashable(model.path), AnyHashable(model.section)].hashValue) }
+        .font(.system(size: 14)).buttonStyle(.app)
         .overlay(alignment: .bottom) { ToastView() }
         .sheet(isPresented: $model.choosingTopics) { TopicChooser() }
         .sheet(isPresented: $model.welcoming, onDismiss: { model.library.preferences.welcomed = true }) { WelcomeView() }
@@ -32,10 +34,6 @@ struct RootView: View {
         }
         .sheet(item: $model.webTask) { WebSheet(task: $0) }
         .background { KeyCatcher() }
-    }
-    private var suggestions: [Topic.Sub] {
-        let q = EducationFilter.normalize(model.query); guard q.count > 1 else { return [] }
-        return Array(Topic.tree.flatMap { $0.subs(model.lang) }.filter { EducationFilter.normalize($0.name(model.lang)).contains(q) }.prefix(6))
     }
     @ViewBuilder private var root: some View {
         switch model.section ?? .explore {
@@ -65,39 +63,49 @@ struct RootView: View {
 
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
     var body: some View {
-        @Bindable var model = model
         let l = model.library
-        List(selection: $model.section) {
-            row(.explore, L("Keşfet", "Explore"), "square.grid.2x2")
-            SwiftUI.Section(L("Öğrendiklerim", "My Learning")) {
-                row(.progress, L("Devam edenler", "In Progress"), "play.circle", l.inProgress.count)
-                row(.reviews, L("Tekrar", "Review"), "arrow.counterclockwise", l.dueReviews().count)
-                row(.notes, L("Notlar", "Notes"), "note.text")
-                row(.finished, L("Bitenler", "Finished"), "checkmark.circle")
-            }
-            SwiftUI.Section(L("Kitaplık", "Library")) {
-                row(.liked, L("Beğeniler", "Liked"), "heart")
-                row(.later, L("Sonra izle", "Watch Later"), "bookmark")
-                row(.lists, L("Listelerim", "My Playlists"), "rectangle.stack")
-                row(.channels, L("Kanallar", "Channels"), "person.2")
-            }
-            SwiftUI.Section {
-                ForEach(l.collections) { c in CollectionRow(collection: c).tag(Section.collection(c.id)) }
-                    .onMove { model.library.collections.move(fromOffsets: $0, toOffset: $1) }
-                Button { model.newCollection() } label: { Label(L("Yeni koleksiyon", "New Collection"), systemImage: "plus") }.buttonStyle(.plain).foregroundStyle(.secondary)
-            } header: { Text(L("Koleksiyonlar", "Collections")) }
-        }
-        .listStyle(.sidebar)
-        .safeAreaInset(edge: .bottom) {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    row(.explore, L("Keşfet", "Explore"), "layout-grid")
+                    head(L("Öğrendiklerim", "My Learning"))
+                    row(.progress, L("Devam edenler", "In Progress"), "player-play", l.inProgress.count)
+                    row(.reviews, L("Tekrar", "Review"), "refresh", l.dueReviews().count)
+                    row(.notes, L("Notlar", "Notes"), "notes")
+                    row(.finished, L("Bitenler", "Finished"), "circle-check")
+                    head(L("Kitaplık", "Library"))
+                    row(.liked, L("Beğeniler", "Liked"), "heart")
+                    row(.later, L("Sonra izle", "Watch Later"), "bookmark")
+                    row(.lists, L("Listelerim", "My Playlists"), "playlist")
+                    row(.channels, L("Kanallar", "Channels"), "users")
+                    head(L("Koleksiyonlar", "Collections"))
+                    ForEach(l.collections) { CollectionRow(collection: $0) }
+                    NavRow(title: L("Yeni koleksiyon", "New Collection"), icon: "plus") { model.newCollection() }.foregroundStyle(.secondary)
+                }.padding(.top, 4).padding(.bottom, 8)
+            }.scrollIndicators(.never)
             VStack(spacing: 0) {
-                if player.current != nil, model.path.last != .watch { MiniPlayer() }
-                Divider(); AccountBar()
-            }
-        }
+                if !model.signedIn { NavRow(title: L("YouTube'a giriş yap", "Sign In to YouTube"), icon: "user-circle") { model.webTask = .signIn } }
+                SettingsLink { NavLabel(title: L("Ayarlar", "Settings"), icon: "settings") }.buttonStyle(NavStyle(on: false))
+            }.padding(.top, 6)
+        }.padding(.horizontal, 8).padding(.bottom, 8)
     }
-    private func row(_ s: Section, _ title: String, _ icon: String, _ badge: Int = 0) -> some View { Label(title, systemImage: icon).badge(badge).tag(s) }
+    private func head(_ t: String) -> some View { Text(t).fontWeight(.semibold).padding(.horizontal, 12).padding(.top, 18).padding(.bottom, 7).accessibilityAddTraits(.isHeader) }
+    private func row(_ s: Section, _ title: String, _ icon: String, _ badge: Int = 0) -> some View { NavRow(title: title, icon: icon, badge: badge, on: model.section == s) { model.show(s) } }
+}
+struct NavLabel: View {
+    let title: String, icon: String
+    var badge = 0
+    var body: some View { HStack(spacing: 12) { Sym(icon); Text(title).lineLimit(1); Spacer(minLength: 0); if badge > 0 { Text("\(badge)").font(.callout.monospacedDigit()).foregroundStyle(.secondary) } }.padding(.horizontal, 12).frame(height: 36) }
+}
+struct NavRow: View {
+    let title: String, icon: String
+    var badge = 0, on = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) { NavLabel(title: title, icon: icon, badge: badge) }.buttonStyle(NavStyle(on: on))
+            .overlay(alignment: .leading) { if on { Capsule().fill(Color.brand).frame(width: 3, height: 16) } }.accessibilityAddTraits(on ? .isSelected : [])
+    }
 }
 private struct CollectionRow: View {
     @Environment(AppModel.self) private var model
@@ -107,22 +115,30 @@ private struct CollectionRow: View {
     @FocusState private var focused: Bool
     static let icons = ["folder", "graduationcap", "book", "star", "flag", "function", "atom", "chevron.left.forwardslash.chevron.right", "character.bubble", "music.note", "paintbrush", "brain"]
     var body: some View {
-        Label {
+        let on = model.section == .collection(collection.id)
+        Group {
             if model.renaming == collection.id {
-                TextField("", text: $name).focused($focused).onSubmit(commit).onExitCommand { model.renaming = nil }
+                HStack(spacing: 12) { Image(systemName: collection.icon).frame(width: 20); TextField("", text: $name).textFieldStyle(.plain).focused($focused).onSubmit(commit).onExitCommand { model.renaming = nil } }.padding(.horizontal, 12).frame(height: 36).boxed(Layout.small)
                     .onAppear { name = collection.name; DispatchQueue.main.async { focused = true } }.onChange(of: focused) { if !focused { commit() } }
-            } else { Text(collection.name) }
-        } icon: { Image(systemName: collection.icon) }
-        .badge(collection.items.count)
-        .listRowBackground(target ? RoundedRectangle(cornerRadius: 6).fill(Color.brand.opacity(0.25)).padding(.horizontal, 10) : nil)
+            } else {
+                Button { model.show(.collection(collection.id)) } label: {
+                    HStack(spacing: 12) { Image(systemName: collection.icon).font(.system(size: 15)).frame(width: 20); Text(collection.name).lineLimit(1); Spacer(minLength: 0); if !collection.items.isEmpty { Text("\(collection.items.count)").font(.callout.monospacedDigit()).foregroundStyle(.secondary) } }.padding(.horizontal, 12).frame(height: 36)
+                }.buttonStyle(NavStyle(on: on)).overlay(alignment: .leading) { if on { Capsule().fill(Color.brand).frame(width: 3, height: 16) } }.accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .background(target ? Color.brand.opacity(0.25) : .clear, in: .rect(cornerRadius: Layout.small))
         .dropDestination(for: DraggedItem.self) { d, _ in d.filter { $0.item.kind == .video }.forEach { model.add($0.item, to: collection) }; return true } isTargeted: { target = $0 }
         .contextMenu {
             Button(L("Yeniden adlandır", "Rename")) { model.renaming = collection.id }
             Menu(L("Simge", "Icon")) { ForEach(Self.icons, id: \.self) { i in Button { edit { $0.icon = i } } label: { Image(systemName: i) } } }
+            Button(L("Yukarı taşı", "Move Up")) { move(-1) }.disabled(place == 0)
+            Button(L("Aşağı taşı", "Move Down")) { move(1) }.disabled(place == model.library.collections.count - 1)
             Divider()
             Button(L("Sil", "Delete"), role: .destructive) { model.delete(collection) }
         }
     }
+    private var place: Int { model.library.collections.firstIndex { $0.id == collection.id } ?? 0 }
+    private func move(_ d: Int) { let k = place; if model.library.collections.indices.contains(k + d) { model.library.collections.swapAt(k, k + d) } }
     private func edit(_ f: (inout Library.Collection) -> Void) { if let k = model.library.collections.firstIndex(where: { $0.id == collection.id }) { f(&model.library.collections[k]) } }
     private func commit() { guard model.renaming == collection.id else { return }; let n = name.trimmingCharacters(in: .whitespaces); if !n.isEmpty { edit { $0.name = n } }; model.renaming = nil }
 }
@@ -131,14 +147,14 @@ struct MiniPlayer: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerController.self) private var player
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            PlayerHost(controller: player).aspectRatio(16 / 9, contentMode: .fit)
-            HStack(spacing: 4) {
-                Button { model.showPlayer() } label: { Text(player.current?.title ?? "").font(.callout.weight(.medium)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain).help(L("Videoya dön", "Back to video"))
-                Button(L("Oynat", "Play"), systemImage: player.paused ? "play.fill" : "pause.fill") { player.toggle() }
-                Button(L("Kapat", "Close"), systemImage: "xmark") { player.close() }
-            }.buttonStyle(.borderless).tint(.secondary).labelStyle(.iconOnly)
-        }.padding(10)
+        VStack(spacing: 6) {
+            PlayerHost(controller: player).aspectRatio(16 / 9, contentMode: .fit).clipShape(.rect(cornerRadius: Layout.small))
+            HStack(spacing: 2) {
+                Button { model.showPlayer() } label: { VStack(alignment: .leading, spacing: 0) { Text(player.current?.title ?? "").fontWeight(.semibold).lineLimit(1); Text(player.current?.channel ?? "").font(.callout).foregroundStyle(.secondary).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain).help(L("Videoya dön", "Back to video")).padding(.leading, 4)
+                IconButton(player.paused ? L("Oynat", "Play") : L("Duraklat", "Pause"), player.paused ? "player-play" : "player-pause") { player.toggle() }
+                IconButton(L("Kapat", "Close"), "x") { player.close() }
+            }
+        }.padding(8).frame(width: 336).boxed().shadow(color: .black.opacity(0.22), radius: 18, y: 8)
     }
 }
 
@@ -151,7 +167,7 @@ struct ToastView: View {
                     Text(t.text).fontWeight(.medium).lineLimit(1)
                     if let undo = t.undo { Button(t.text.contains("?") || t.text == L("Bu video eğitim içeriği görünmüyor", "This video does not look educational") ? L("Yine de izle", "Watch Anyway") : L("Geri al", "Undo")) { model.toast = nil; undo() }.buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(Color.brand) }
                 }
-                .padding(.horizontal, 18).padding(.vertical, 11).background(.regularMaterial, in: .capsule).overlay { Capsule().strokeBorder(.separator) }.shadow(color: .black.opacity(0.16), radius: 14, y: 5)
+                .padding(.horizontal, 18).padding(.vertical, 11).boxed().shadow(color: .black.opacity(0.16), radius: 14, y: 5)
                 .padding(.bottom, 22).transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: t.id) { AccessibilityNotification.Announcement(t.text).post(); try? await Task.sleep(for: .seconds(t.undo == nil ? 2.4 : 6)); if !Task.isCancelled, model.toast?.id == t.id { model.toast = nil } }
             }

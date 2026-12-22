@@ -1,17 +1,67 @@
 name: Sürüm
+# "v2.2.0" gibi bir etiket gönderilince bütün paketleri derler ve sürümü yayınlar.
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
 jobs:
-  release:
+  ac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create "$GITHUB_REF_NAME" --draft --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes
+  mac:
+    needs: ac
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: swift test
       - run: VERSION="${GITHUB_REF_NAME#v}" ./scripts/paketle.sh
       - run: ditto -c -k --keepParent "dist/Kürsü.app" Kursu-macOS.zip
-      - run: gh release create "$GITHUB_REF_NAME" Kursu-macOS.zip dist/Kursu.dmg --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: gh release upload "$GITHUB_REF_NAME" Kursu-macOS.zip dist/Kursu.dmg
+  windows:
+    needs: ac
+    runs-on: windows-latest
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: cd desktop && npm ci && npm run windows
+      - run: gh release upload "$GITHUB_REF_NAME" dist/paket/Kursu-Windows.exe dist/paket/Kursu-Windows-kurulumsuz.zip
+  linux:
+    needs: ac
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node --test Tests/web/core.test.js
+      - run: cd desktop && npm ci && npm run linux
+      - run: scripts/uzanti.sh
+      - run: gh release upload "$GITHUB_REF_NAME" dist/paket/Kursu-Linux-* dist/paket/Kursu-Uzanti.zip
+  android:
+    needs: ac
+    runs-on: ubuntu-latest
+    env:
+      ANAHTAR: ${{ secrets.ANDROID_ANAHTAR }}
+      PAROLA: ${{ secrets.ANDROID_PAROLA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      # Anahtar her sürümde aynı olmalı, yoksa telefonlar güncellemeyi kurmaz
+      - run: |
+          [ -n "$ANAHTAR" ] || { echo "::error::ANDROID_ANAHTAR ve ANDROID_PAROLA sırları tanımlı değil"; exit 1; }
+          mkdir -p android/imza; printf %s "$ANAHTAR" | base64 -d > android/imza/kursu.p12; printf %s "$PAROLA" > android/imza/parola
+          IFS=. read -r a b c <<< "${GITHUB_REF_NAME#v}"
+          VERSION="$a.$b.$c" CODE=$((a*10000+b*100+c)) ./android/derle.sh
+      - run: gh release upload "$GITHUB_REF_NAME" dist/paket/Kursu-Android.apk
+  yayinla:
+    needs: [mac, windows, linux, android]
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

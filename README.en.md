@@ -1,44 +1,194 @@
 <div align="center">
 
-<img src="build/icon.png" alt="Kürsü" width="128">
+<img src="build/icon.png" alt="Kürsü" width="132">
 
 # Kürsü
 
 **The side of YouTube that teaches.**
 
-A Mac app for browsing educational YouTube videos by topic, with the rest filtered out.
+Browse lessons, documentaries and how to videos by topic. The rest stays out of your way.
 
-[Türkçe](README.md) · [English](README.en.md)
+[Türkçe](README.md) &nbsp;·&nbsp; English &nbsp;·&nbsp; [Website](https://ugurlutaha07.github.io/kursu/en/)
 
-<img src="docs/kesfet.png" alt="Explore screen" width="860">
+<br>
+
+[![Windows](https://img.shields.io/badge/Windows-Download-0078D4?style=for-the-badge)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows.exe) [![Mac](https://img.shields.io/badge/Mac-Download-1B1B1F?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) [![Linux](https://img.shields.io/badge/Linux-Download-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-x86_64.AppImage)<br>
+[![Android](https://img.shields.io/badge/Android-Download-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Android.apk) [![iPhone](https://img.shields.io/badge/iPhone-Open-555555?style=for-the-badge&logo=apple&logoColor=white)](https://ugurlutaha07.github.io/kursu/uygulama/) [![Browser](https://img.shields.io/badge/Browser-Download-C2315A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Uzanti.zip)
+
+![Free](https://img.shields.io/badge/price-free-2ea44f?style=flat-square) ![No sign up](https://img.shields.io/badge/sign%20up-not%20needed-C2315A?style=flat-square) ![MIT](https://img.shields.io/badge/license-MIT-555555?style=flat-square)
+
+<br>
+
+<a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4"><img src="docs/tanitim-en.webp" alt="Kürsü in 30 seconds: pick a topic, watch, take notes, review" width="860"></a>
+
+<sub>A silent 30 second tour. [Watch full screen](https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4)</sub>
 
 </div>
 
-*Kürsü* is Turkish for lectern. The interface is available in Turkish and English.
+<br>
 
-## Why
+## In short
 
-You open YouTube to learn baking, guitar or Python, something unrelated shows up in the sidebar, and an hour is gone. Kürsü sends your search to YouTube and shows you only the results that teach something.
+You open YouTube to learn baking, guitar or Python. Something unrelated shows up beside the video, and an hour is gone. Kürsü shows the same videos, but only the ones that teach. You do not need to be a student; it is for anything you are curious about. The name is Turkish for lectern, and the app speaks Turkish and English.
 
-## Features
+<table>
+<tr>
+<td width="33%" valign="top">
 
-- **Topics.** 18 branches and 199 topics, from languages to home repair and from code to documentaries. Each has its most watched videos, playlists made by others, and videos from this year. Some topics differ between languages.
-- **Education filter.** Results are filtered by YouTube's own category and by title. Categories do not depend on language, so it works in every language.
-- **Calm watching.** No recommendations, comments, Shorts or autoplay. Move to another page and the video continues in a small player in the sidebar.
-- **Library.** Likes, watch later, playlists, followed channels and your own collections. Drag videos in and rearrange them.
-- **Timed notes.** Press `N` and write. Click the time to jump back. Notes export as Markdown.
-- **Review.** Videos you want to remember come back after 1, 7 and 30 days.
-- **Pick up where you left off.** Unfinished videos wait on the first screen, and playlists show what you have finished.
-- **Watch with your account.** Sign in if you have Premium and watch without ads. If Google refuses sign-in inside the app, videos can open in your browser.
-- **Picture in picture.** Keep the video in a corner while you work in another app.
-- **Backup.** Save your whole library to one file and restore it any time.
-- **You decide.** Put back a wrongly filtered video, always allow a channel, or hide it.
+**Topics are ready**<br>
+18 fields and 199 topics, from languages to home repair and from code to documentaries. Each has its most watched videos and ready made playlists.
 
-<img src="docs/dal.png" alt="The Code branch" width="860">
+</td>
+<td width="33%" valign="top">
 
-<img src="docs/liste.png" alt="A playlist" width="860">
+**Only videos that teach**<br>
+It searches YouTube and leaves out what does not teach. Works in every language. Something left out by mistake comes back with one click.
 
-## How the filter decides
+</td>
+<td width="33%" valign="top">
+
+**Nothing to distract you**<br>
+No Shorts, no recommended feed, no comments, no videos that start on their own. Watch the lesson you opened, then leave.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Notes with timestamps**<br>
+Press `N` and write. Click a note and the video jumps back to that moment.
+
+</td>
+<td width="33%" valign="top">
+
+**Review before you forget**<br>
+Videos you want to remember come back after 1, 7 and 30 days.
+
+</td>
+<td width="33%" valign="top">
+
+**Pick up where you left off**<br>
+Unfinished videos wait for you on the first screen. Playlists show which lesson you are on.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Your own library**<br>
+Likes, watch later, channels you follow and collections you build yourself.
+
+</td>
+<td width="33%" valign="top">
+
+**Watch in a corner**<br>
+Move to another page and the video keeps playing in the corner. On a Mac you can also pop it out into its own small window.
+
+</td>
+<td width="33%" valign="top">
+
+**Your data stays with you**<br>
+No sign up, no server. Your library and notes stay on your device, and you can back them up.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<br>
+
+<img src="site/gorsel/kesfet-en.webp" alt="The start screen with topics as coloured cards" width="860">
+
+</div>
+
+## Download and install
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Windows 10, 11**<br>
+Download [Kursu-Windows.exe](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows.exe) and double click it.<br>Prefer not to install? Use the [zip](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Windows-kurulumsuz.zip).
+
+</td>
+<td width="33%" valign="top">
+
+**Mac**<br>
+Download [Kursu.dmg](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) and drag Kürsü into Applications.<br>macOS 14 or later.
+
+</td>
+<td width="33%" valign="top">
+
+**Linux**<br>
+[AppImage](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-x86_64.AppImage), [AppImage for ARM](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-arm64.AppImage) or [deb](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Linux-amd64.deb).<br>Make the AppImage executable: `chmod +x`
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Android**<br>
+Download [Kursu-Android.apk](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Android.apk), tap it, install.<br>Android 8 or later.
+
+</td>
+<td width="33%" valign="top">
+
+**iPhone, iPad**<br>
+Open [this page](https://ugurlutaha07.github.io/kursu/uygulama/) in Safari and add it to your Home Screen.<br>Steps below.
+
+</td>
+<td width="33%" valign="top">
+
+**Chrome, Edge, Brave**<br>
+Download [Kursu-Uzanti.zip](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu-Uzanti.zip).<br>Steps below.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>If you see a warning the first time</b></summary>
+
+The app is not signed with a paid developer certificate, so Windows and Mac warn you once.
+
+- **Windows:** in the "Windows protected your PC" window choose **More info**, then **Run anyway**.
+- **Mac:** open **System Settings › Privacy & Security**, scroll down and choose **Open Anyway**.
+- **Android:** if asked, allow your browser to install unknown apps.
+
+</details>
+
+<details>
+<summary><b>Adding it to an iPhone Home Screen</b></summary>
+
+1. Open [Kürsü](https://ugurlutaha07.github.io/kursu/uygulama/) in Safari.
+2. Tap **•••** at the bottom right, then **Share**. On older iOS versions Share is right at the bottom.
+3. Choose **Add to Home Screen**, then **Add**. If you do not see it, tap **More**.
+
+<img src="site/gorsel/telefon-en.webp" alt="Kürsü on an iPhone" width="260">
+
+Browsers do not allow searching YouTube directly, so the iPhone version searches a ready catalogue. Paste a YouTube link and it opens that too.
+
+</details>
+
+<details>
+<summary><b>Installing the browser extension</b></summary>
+
+1. Unzip the file into a folder you will keep.
+2. Type `chrome://extensions` in the address bar and turn on **Developer mode** at the top right.
+3. Choose **Load unpacked** and select the folder.
+
+</details>
+
+If something does not work, [tell me here](https://github.com/ugurlutaha07/kursu/issues), and mention which device you use. If it helps you, leave a star at the top right so others can find it.
+
+<br>
+
+---
+
+# Technical details
+
+### How the filter decides
 
 Each circle above the search results is one result: filled means passed, small means filtered out.
 
@@ -49,25 +199,15 @@ Each circle above the search results is one result: filled means passed, small m
 
 Filtered results stay below the list with the reason. The filter is not perfect, since uploaders choose the category themselves.
 
-## Relationship with YouTube
+### Relationship with YouTube
 
-- Videos play on YouTube's own watch page, in its own player. Nothing is downloaded, copied or republished.
+- Videos play on YouTube's own watch page (in its embedded player on iPhone). Nothing is downloaded, copied or republished.
 - **Video ads are never blocked or skipped.** They play as they do on YouTube. You can sign in if you have Premium.
 - Sponsored cards in search results and the sidebar of the watch page are not shown.
-- There is no server in between. Requests go straight from your computer to YouTube. Your library, notes and settings stay on your computer, and likes are not sent to your YouTube account.
+- There is no server in between. Requests go straight from your device to YouTube. Your library, notes and settings stay on your device, and likes are not sent to your YouTube account.
 - Google may refuse sign-in inside app browsers. The app works without signing in.
 
 Kürsü is an independent project, not affiliated with or endorsed by YouTube or Google. YouTube is a trademark of Google LLC. The [YouTube Terms of Service](https://www.youtube.com/t/terms) apply. Because the app reads YouTube's page layout, it may need an update when YouTube changes it.
-
-## Install
-
-Requires macOS 14 or later. Paste this into Terminal to download, install and open it:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ugurlutaha07/kursu/main/scripts/kur.sh | bash
-```
-
-If you would rather not use Terminal, download [Kursu.dmg](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) and drag Kürsü to Applications. The package is not notarized by Apple, so macOS warns you the first time; choose "Open Anyway" in System Settings › Privacy & Security.
 
 ### Building from source
 
@@ -80,9 +220,27 @@ cd kursu
 open "dist/Kürsü.app"
 ```
 
-`swift test` runs the tests. The first Electron version, which ran on Windows and Linux, is at the `electron-1.0` tag and is no longer developed.
+`swift test` runs the tests. Other versions:
 
-## Shortcuts
+| Version | Command | Needs |
+| --- | --- | --- |
+| Windows | `cd desktop && npm ci && npm run windows` | Node 22 |
+| Linux | `cd desktop && npm ci && npm run linux` | Node 22 |
+| Android | `./android/derle.sh` | Java 17, Python 3 |
+| Extension | `./scripts/uzanti.sh` | |
+| iPhone and website | `node scripts/site.js && node scripts/tanitim.js` | Node 22 |
+
+Run the shared interface tests with `node --test Tests/web/core.test.js`.
+
+To install on a Mac with one Terminal command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ugurlutaha07/kursu/main/scripts/kur.sh | bash
+```
+
+### Shortcuts
+
+The table is for the Mac. On Windows, Linux and in the extension, `Ctrl K` searches and `Alt ←` goes back; `Space`, `←` `→` and `N` are the same.
 
 | Key | Action |
 | --- | --- |
@@ -96,19 +254,18 @@ open "dist/Kürsü.app"
 | `⇧⌘P` | Picture in picture |
 | `⌘[` | Go back |
 
-## Structure
+### Structure
 
 | Folder | Purpose |
 | --- | --- |
 | `Sources/KursuCore` | Filter, reading YouTube, topic tree and library |
 | `Sources/Kursu` | SwiftUI interface and player |
-| `Tests/KursuCoreTests` | Core tests |
+| `web` | Interface shared by Windows, Linux, Android, iPhone and the extension |
+| `desktop`, `android`, `uzanti` | The part specific to each platform |
+| `site` | Website and iPhone version |
+| `Tests` | Tests |
 
-To add a topic, add a line to [`Topics.swift`](Sources/KursuCore/Topics.swift). To add filter words for your language, see [`EducationFilter.swift`](Sources/KursuCore/EducationFilter.swift).
-
-## Why it is free
-
-The videos belong to the people who made them, and YouTube publishes them. Kürsü only finds the ones that teach and shows them on a calm screen. There is nothing to sell: no price, no subscription, no ads of its own.
+To add a topic, add a line to [`Topics.swift`](Sources/KursuCore/Topics.swift). To add filter words for your language, see [`EducationFilter.swift`](Sources/KursuCore/EducationFilter.swift). `python3 scripts/ortak.py` carries the change to the other versions.
 
 ## License
 

@@ -16,15 +16,17 @@ import WebKit
         Task {
             window?.setContentSize(.init(width: 1240, height: 820)); await wait(1)
             m.library.preferences.language = .tr
-            switch name { case "izleme": await watch(); case "konular": await topics(); case "kaydir": await scroll(); case "akici": await smooth(); case "yuk": await load(); case "tek": await single(); case "gercek": await real(); case "tara": await scan(); case "giris": await signIn(); default: await screens() }
+            switch name { case "izleme": await watch(); case "tema": for t in ["light", "dark", "light", "system"] { m.library.preferences.theme = t; m.applyTheme(); await wait(0.8); let b = window?.standardWindowButton(.closeButton); say(t, b?.frame ?? .zero, b?.superview?.frame ?? .zero); m.path = t == "dark" ? [] : [.topic("code"), .sub("code.python")]; await wait(0.8); let c = window?.standardWindowButton(.closeButton); say("sayfa", c?.frame ?? .zero, c === b, c?.superview?.frame ?? .zero); m.section = t == "dark" ? .notes : .explore; await wait(0.8); let d = window?.standardWindowButton(.closeButton); say("bölüm", d?.frame ?? .zero) }; await shot("tema"); case "konular": await topics(); case "kaydir": await scroll(); case "akici": await smooth(); case "yuk": await load(); case "tek": await single(); case "gercek": await real(); case "tara": await scan(); case "giris": await signIn(); default: await screens() }
             exit(0)
         }
     }
+    private static let silence = "{const p=HTMLMediaElement.prototype,o=p.play;p.play=function(){this.muted=true;return o.call(this)};addEventListener('volumechange',e=>{if(!e.target.muted)e.target.muted=true},true);setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)}"
     private static func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
     @discardableResult private static func until(_ s: Double, _ f: () -> Bool) async -> Double { let t = Date.now; while !f(), -t.timeIntervalSinceNow < s { await wait(0.1) }; return f() ? -t.timeIntervalSinceNow : -1 }
     private static func say(_ s: Any...) { print(s.map { "\($0)" }.joined(separator: " ")); fflush(stdout) }
     private static func shot(_ n: String) async {
-        await wait(0.9); guard let v = window?.contentView?.superview ?? window?.contentView, let r = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+        await wait(0.9); guard let v = window?.contentView?.superview ?? window?.contentView, let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(v.bounds.width) * 2, pixelsHigh: Int(v.bounds.height) * 2, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
+        r.size = v.bounds.size
         v.cacheDisplay(in: v.bounds, to: r); try? r.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(n + ".png"))
     }
     @discardableResult private static func ready(_ f: Feed) async -> Double { await until(25) { f.phase == .ready && f.checking == 0 || { if case .failed = f.phase { true } else { false } }() } }
@@ -53,7 +55,7 @@ import WebKit
     }
     private static func watch() async {
         let p = m.player, l = Item(kind: .list, id: "PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr", title: "Essence of calculus", channel: "3Blue1Brown"), f = m.feed(.playlist(l.id)); f.load(); await ready(f)
-        p.webView.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        p.webView.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         guard let i = f.passed.first else { return say("liste yok") }
         m.play(i, in: .init(title: l.title, items: f.passed)); say("oynatıcı", await until(20) { !p.loading }, "reklam", p.isAd)
         say("ders başladı", await until(75) { p.time > 2 && !p.isAd })
@@ -72,7 +74,7 @@ import WebKit
         let p = m.player, w = p.webView, v = ProcessInfo.processInfo.environment["KURSU_DENEY"] ?? ""
         for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
         w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
-        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        w.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if v == "eski" { w.setValue(false, forKey: "drawsBackground") }
         m.play(Item(kind: .video, id: "aircAruvnKk", title: "x", seconds: 1120, coverID: "aircAruvnKk"))
         await until(60) { p.time > 3 && !p.isAd }
@@ -106,7 +108,7 @@ import WebKit
         await wait(5); await grab("01"); m.path = [.topic("home")]; await wait(6); await grab("02"); m.path = [.sub("trade.welding")]; await wait(6); await grab("03")
         m.path = []; m.choosingTopics = true; await grab("04"); m.choosingTopics = false; await wait(0.8); m.showingAbout = true; await grab("05"); m.showingAbout = false; await wait(0.8); m.welcoming = true; await grab("06"); m.welcoming = false; await wait(0.8)
         m.webTask = .signIn; await wait(6); await grab("07"); m.webTask = nil; await wait(0.8)
-        m.player.webView.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        m.player.webView.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let l = Item(kind: .list, id: "PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr", title: "Essence of calculus", channel: "3Blue1Brown"), f = m.feed(.playlist(l.id)); m.path = [.list(l)]; await ready(f); await grab("08")
         if let i = f.passed.first { m.play(i, in: .init(title: l.title, items: f.passed)); await until(40) { m.player.time > 6 && !m.player.isAd }; await grab("09"); m.back(); await grab("10") }
     }
@@ -126,7 +128,7 @@ import WebKit
         for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
         window?.setContentSize(.init(width: 1900, height: 1100)); m.showSide = false
         let p = m.player, w = p.webView; w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
-        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        w.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let quiet = ProcessInfo.processInfo.environment["KURSU_DENEY"] == "sakin"
         let env = ProcessInfo.processInfo.environment["KURSU_DENEY"] ?? ""; _ = quiet
         if env == "seffaf" { w.setValue(false, forKey: "drawsBackground") }
@@ -154,7 +156,7 @@ import WebKit
     private static func single() async {
         for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
         let p = m.player, w = p.webView; w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
-        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        w.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         m.play(Item(kind: .video, id: "aircAruvnKk", title: "But what is a neural network?", channel: "3Blue1Brown", seconds: 1120, coverID: "aircAruvnKk"))
         let t = await until(30) { p.refused || p.time > 2 && !p.isAd }; await grab("30")
         say("oynuyor", !p.refused && t > 0, "red", p.refused, p.error ?? "", "reklam", p.isAd, "süre", t)

@@ -2,7 +2,7 @@
 # Kürsü.app paketini ve kurulum penceresini (Kursu.dmg) dist klasörüne üretir.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-2.1.0}"
+VERSION="${VERSION:-2.2.0}"
 ARGS=(-c release --arch arm64 --arch x86_64)
 swift build "${ARGS[@]}"
 BIN="$(swift build "${ARGS[@]}" --show-bin-path)/Kursu"

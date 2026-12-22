@@ -1,0 +1,1 @@
+{"name": "Kürsü", "short_name": "Kürsü", "description": "YouTube'un öğreten yanı", "lang": "tr", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#F2F2F7", "theme_color": "#F2F2F7", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}

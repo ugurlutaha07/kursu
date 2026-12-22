@@ -8,7 +8,7 @@ struct ExploreView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 36) {
                 HStack(alignment: .lastTextBaseline) {
-                    Text(L("Ne öğrenmek istiyorsun?", "What do you want to learn?")).font(.title(38))
+                    Text(L("Ne öğrenmek istiyorsun?", "What do you want to learn?")).font(.title(28))
                     Spacer()
                     if week >= 60 { Text(L("Bu hafta \(span(week)) izledin", "\(span(week)) watched this week")).foregroundStyle(.secondary) }
                 }.padding(.horizontal, Layout.side)
@@ -16,10 +16,10 @@ struct ExploreView: View {
                     Shelf(title: L("Kaldığın yerden", "Pick Up Where You Left Off"), items: going.prefix(8).map(\.item), note: { i in l.progress[i.id].map { L("\(span($0.duration - $0.time)) kaldı", "\(span($0.duration - $0.time)) left") } }) { more(.progress) }
                 }
                 if !due.isEmpty { Shelf(title: L("Bugün tekrar", "Review Today"), items: due.prefix(8).map(\.item)) { more(.reviews) } }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 210, maximum: 360), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 12)], spacing: 12) {
                     ForEach(Topic.tree) { TopicTile(topic: $0) }
                     InterestTile()
-                    SideTile(title: L("Şaşırt beni", "Surprise Me"), text: L("Rastgele bir konu aç", "Open a random topic"), icon: "dice") { model.surprise() }
+                    SideTile(title: L("Şaşırt beni", "Surprise Me"), text: L("Rastgele bir konu aç", "Open a random topic"), icon: "arrows-shuffle") { model.surprise() }
                 }.padding(.horizontal, Layout.side)
                 ForEach(shelves, id: \.sub.id) { t, s in
                     FeedShelf(title: L("\(s.name(model.lang)): oynatma listeleri", "\(s.name(model.lang)): playlists"), feed: model.feed(.lists(s.id))) {
@@ -50,7 +50,7 @@ struct TopicChooser: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 0) {
-            HStack { Text(L("Neler ilgini çekiyor?", "What Interests You?")).font(.title(26)); Spacer(); Button(L("Bitti", "Done")) { dismiss() }.keyboardShortcut(.defaultAction).controlSize(.large) }.padding(20)
+            HStack { Text(L("Neler ilgini çekiyor?", "What Interests You?")).font(.title(22)); Spacer(); Button(L("Bitti", "Done")) { dismiss() }.keyboardShortcut(.defaultAction) }.padding(20)
             Divider()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 22) {
@@ -61,7 +61,7 @@ struct TopicChooser: View {
                                 ForEach(t.subs(model.lang)) { s in
                                     let on = model.library.topics.contains(s.id)
                                     Button { model.toggleTopic(s.id) } label: {
-                                        Label(s.name(model.lang), systemImage: on ? "checkmark" : s.icon).lineLimit(1).fontWeight(.medium).foregroundStyle(on ? .white : .primary).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).background(on ? t.fill : Color.primary.opacity(0.06), in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
+                                        Label(s.name(model.lang), icon: on ? "check" : s.symbol).lineLimit(1).fontWeight(.medium).foregroundStyle(on ? .white : .primary).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).background(on ? t.fill : Color.primary.opacity(0.06), in: .rect(cornerRadius: Layout.item)).contentShape(.rect)
                                     }.buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                                 }
                             }
@@ -80,15 +80,15 @@ struct TopicTile: View {
     var body: some View {
         Button { model.path.append(.topic(topic.id)) } label: {
             VStack(alignment: .leading, spacing: 5) {
-                Text(topic.name(model.lang)).font(.title(23)).multilineTextAlignment(.leading)
+                Text(topic.name(model.lang)).font(.title(19)).multilineTextAlignment(.leading)
                 Text(topic.subs(model.lang).prefix(4).map { $0.name(model.lang) }.joined(separator: ", ")).font(.callout).opacity(0.86).lineLimit(2).multilineTextAlignment(.leading).frame(maxWidth: 170, alignment: .leading)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116)
+            .foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).frame(height: 112)
             .background(alignment: .bottomTrailing) {
-                Image(systemName: topic.icon).font(.system(size: 80, weight: .semibold)).foregroundStyle(.white.opacity(0.2)).rotationEffect(.degrees(-10)).offset(x: hover ? 8 : 16, y: hover ? 14 : 24)
+                Sym(topic.symbol, size: 92).foregroundStyle(.white.opacity(0.2)).rotationEffect(.degrees(-10)).offset(x: hover ? 8 : 14, y: hover ? 14 : 22)
             }
-            .background(topic.fill).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).contentShape(.rect)
+            .background(topic.fill).clipShape(.rect(cornerRadius: Layout.panel)).contentShape(.rect)
         }
         .buttonStyle(PressStyle()).onHover { h in withAnimation(.snappy(duration: 0.22)) { hover = h } }
     }
@@ -106,10 +106,10 @@ private struct SideTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.title(23)); Text(text).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading); Spacer(minLength: 0)
-            }.padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116)
-                .background(alignment: .bottomTrailing) { Image(systemName: icon).font(.system(size: 80, weight: .semibold)).foregroundStyle(Color.brand.opacity(0.13)).rotationEffect(.degrees(-10)).offset(x: 16, y: 24) }
-                .background(Color.paper).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).contentShape(.rect)
+                Text(title).font(.title(19)); Text(text).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading); Spacer(minLength: 0)
+            }.padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).frame(height: 112)
+                .background(alignment: .bottomTrailing) { Sym(icon, size: 92).foregroundStyle(Color.brand.opacity(0.2)).rotationEffect(.degrees(-10)).offset(x: 14, y: 22) }
+                .boxed().clipShape(.rect(cornerRadius: Layout.panel)).contentShape(.rect)
         }.buttonStyle(PressStyle())
     }
 }
@@ -122,19 +122,19 @@ struct TopicView: View {
         if let t = Topic.tree.first(where: { $0.id == id }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 34) {
-                    HStack { Text(t.name(model.lang)).font(.title(46)); Spacer() }
+                    HStack { Text(t.name(model.lang)).font(.title(38)); Spacer() }
                         .foregroundStyle(.white).padding(.horizontal, 22).padding(.top, 52).padding(.bottom, 18)
-                        .background(alignment: .bottomTrailing) { Image(systemName: t.icon).font(.system(size: 190, weight: .semibold)).foregroundStyle(.white.opacity(0.16)).rotationEffect(.degrees(-10)).offset(x: -20, y: 62) }
-                        .background(t.fill).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).padding(.horizontal, Layout.side).padding(.top, 20)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 190, maximum: 300), spacing: 10)], spacing: 10) {
+                        .background(alignment: .bottomTrailing) { Sym(t.symbol, size: 190).foregroundStyle(.white.opacity(0.16)).rotationEffect(.degrees(-10)).offset(x: -20, y: 62) }
+                        .background(t.fill).clipShape(.rect(cornerRadius: Layout.panel)).padding(.horizontal, Layout.side).padding(.top, 20)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 8)], spacing: 8) {
                         ForEach(t.subs(model.lang)) { s in
                             Button { model.path.append(.sub(s.id)) } label: {
                                 HStack(spacing: 12) {
-                                    Image(systemName: s.icon).font(.system(size: 17, weight: .medium)).foregroundStyle(t.tone).frame(width: 26)
+                                    Sym(s.symbol).foregroundStyle(t.tone)
                                     Text(s.name(model.lang)).fontWeight(.semibold).lineLimit(1)
                                     Spacer(minLength: 0)
-                                    if model.library.topics.contains(s.id) { Image(systemName: "star.fill").font(.caption).foregroundStyle(t.tone) }
-                                }.padding(.horizontal, 14).frame(height: 50).background(Color.paper, in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
+                                    if model.library.topics.contains(s.id) { Sym("star-filled", size: 15).foregroundStyle(t.tone) }
+                                }.padding(.horizontal, 14).frame(height: 48).boxed(Layout.item).contentShape(.rect)
                             }.buttonStyle(PressStyle())
                         }
                     }.padding(.horizontal, Layout.side)
@@ -157,12 +157,12 @@ struct SubtopicView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     HStack(spacing: 16) {
-                        Image(systemName: s.icon).font(.system(size: 26, weight: .semibold)).foregroundStyle(.white).frame(width: 58, height: 58).background(t.fill, in: .rect(cornerRadius: 15, style: .continuous))
-                        VStack(alignment: .leading, spacing: 1) { Text(s.name(model.lang)).font(.title(32)); Text(t.name(model.lang)).foregroundStyle(.secondary) }
+                        Sym(s.symbol, size: 28).foregroundStyle(.white).frame(width: 56, height: 56).background(t.fill, in: .rect(cornerRadius: Layout.panel))
+                        VStack(alignment: .leading, spacing: 1) { Text(s.name(model.lang)).font(.title(28)); Text(t.name(model.lang)).foregroundStyle(.secondary) }
                         Spacer()
-                        Button { model.toggleTopic(id) } label: { Label(on ? L("Takipte", "Following") : L("Takip et", "Follow"), systemImage: on ? "star.fill" : "star") }.controlSize(.large).help(L("Takip ettiğin konular Keşfet'te görünür", "Topics you follow appear in Explore"))
+                        Button { model.toggleTopic(id) } label: { Label(on ? L("Takipte", "Following") : L("Takip et", "Follow"), icon: on ? "star-filled" : "star") }.help(L("Takip ettiğin konular Keşfet'te görünür", "Topics you follow appear in Explore"))
                     }
-                    Picker("", selection: $tab) { Text(L("En çok izlenen", "Most Watched")).tag(Tab.popular); Text(L("Oynatma listeleri", "Playlists")).tag(Tab.lists); Text(L("Bu yıl", "This Year")).tag(Tab.fresh) }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                    Seg($tab, [(.popular, L("En çok izlenen", "Most Watched")), (.lists, L("Oynatma listeleri", "Playlists")), (.fresh, L("Bu yıl", "This Year"))])
                     FeedGrid(feed: model.feed(tab == .popular ? .popular(id) : tab == .lists ? .lists(id) : .fresh(id))).id(tab)
                 }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44)
             }.navigationTitle(s.name(model.lang))
@@ -181,14 +181,14 @@ struct SearchView: View {
         let feed = model.feed(.search(query))
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(query).font(.title(32)).lineLimit(2)
+                Text(query).font(.title(28)).lineLimit(2)
                 if !feed.rows.isEmpty {
                     Sieve(rows: feed.rows)
                     HStack {
                         Text(feed.checking > 0 ? L("\(feed.checking) sonuç inceleniyor", "Checking \(feed.checking) results") : L("\(feed.rows.count) sonuçtan \(feed.passed.count) tanesi eğitim içeriği", "\(feed.passed.count) of \(feed.rows.count) results are educational")).foregroundStyle(.secondary).contentTransition(.numericText())
                         Spacer()
-                        Picker(L("Tür", "Type"), selection: $kind) { Text(L("Tümü", "All")).tag(Item.Kind?.none); Text(L("Videolar", "Videos")).tag(Item.Kind?.some(.video)); Text(L("Listeler", "Playlists")).tag(Item.Kind?.some(.list)) }.pickerStyle(.segmented).labelsHidden().fixedSize()
-                        Picker(L("Süre", "Length"), selection: $length) { Text(L("Her süre", "Any Length")).tag(Length.any); Text(L("10 dakikadan kısa", "Under 10 Minutes")).tag(Length.short); Text(L("10 – 30 dakika", "10 – 30 Minutes")).tag(Length.mid); Text(L("30 dakikadan uzun", "Over 30 Minutes")).tag(Length.long) }.labelsHidden().fixedSize()
+                        Seg($kind, [(nil, L("Tümü", "All")), (.video, L("Videolar", "Videos")), (.list, L("Listeler", "Playlists"))])
+                        Choice(L("Süre", "Length"), $length, [(.any, L("Her süre", "Any Length")), (.short, L("10 dakikadan kısa", "Under 10 Minutes")), (.mid, L("10 – 30 dakika", "10 – 30 Minutes")), (.long, L("30 dakikadan uzun", "Over 30 Minutes"))])
                     }
                 }
                 FeedGrid(feed: feed, items: feed.passed.filter(matches)).padding(.top, 4)
@@ -247,21 +247,21 @@ struct PlaylistView: View {
                 HStack(alignment: .top, spacing: 24) {
                     if model.library.preferences.covers { Cover(item: full, radius: Layout.item).frame(width: 260).padding(.top, 5) }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(full.title.isEmpty ? " " : full.title).font(.title(30)).lineLimit(3)
+                        Text(full.title.isEmpty ? " " : full.title).font(.title(26)).lineLimit(3)
                         Text([full.channel, full.count > 0 ? L("\(full.count) video", "\(full.count) videos") : "", lessons.isEmpty || feed.hasMore ? "" : span(Double(lessons.reduce(0) { $0 + $1.seconds }))].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                         if done > 0 { ProgressView(value: Double(done), total: Double(max(full.count, lessons.count))) { Text(L("\(done) video bitti", "\(done) videos finished")).font(.callout).foregroundStyle(.secondary) }.frame(maxWidth: 320) }
                         HStack {
-                            if let next { Button { model.play(next, in: queue) } label: { Label(model.library.progress[next.id] != nil || done > 0 ? L("Devam et", "Continue") : L("İzlemeye başla", "Start"), systemImage: "play.fill") }.buttonStyle(.borderedProminent) }
-                            Button { model.toggleLater(full) } label: { Label(model.isLater(full) ? L("Listelerimde", "Saved") : L("Listelerime ekle", "Save"), systemImage: model.isLater(full) ? "bookmark.fill" : "bookmark") }
-                            Button { model.toggleLike(full) } label: { Label(L("Beğen", "Like"), systemImage: model.isLiked(full) ? "heart.fill" : "heart") }
-                            Button { model.newCollection(with: lessons, name: full.title) } label: { Label(L("Koleksiyona kopyala", "Copy to Collection"), systemImage: "folder.badge.plus") }.labelStyle(.iconOnly).help(L("Kendi sıranla düzenlemek için koleksiyona kopyala", "Copy to a collection you can rearrange")).disabled(lessons.isEmpty)
-                        }.controlSize(.large).padding(.top, 6)
+                            if let next { Button { model.play(next, in: queue) } label: { Label(model.library.progress[next.id] != nil || done > 0 ? L("Devam et", "Continue") : L("İzlemeye başla", "Start"), icon: "player-play") }.buttonStyle(.main) }
+                            Button { model.toggleLater(full) } label: { Label(model.isLater(full) ? L("Listelerimde", "Saved") : L("Listelerime ekle", "Save"), icon: model.isLater(full) ? "bookmark-filled" : "bookmark") }
+                            Button { model.toggleLike(full) } label: { Label(L("Beğen", "Like"), icon: model.isLiked(full) ? "heart-filled" : "heart") }
+                            IconButton(L("Kendi sıranla düzenlemek için koleksiyona kopyala", "Copy to a collection you can rearrange"), "folder-plus") { model.newCollection(with: lessons, name: full.title) }.disabled(lessons.isEmpty)
+                        }.padding(.top, 6)
                     }
                     Spacer(minLength: 0)
                 }
                 if lessons.isEmpty { FeedGrid(feed: feed) } else {
-                    LazyVStack(spacing: 0) { ForEach(Array(lessons.enumerated()), id: \.element.id) { n, i in LessonRow(item: i, number: n + 1) { model.play(i, in: queue) } } }.padding(6).background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
-                    if feed.hasMore { Button(feed.busy ? L("Yükleniyor", "Loading") : L("Daha fazla göster", "Show More")) { feed.more() }.controlSize(.large).disabled(feed.busy).frame(maxWidth: .infinity) }
+                    LazyVStack(spacing: 0) { ForEach(Array(lessons.enumerated()), id: \.element.id) { n, i in LessonRow(item: i, number: n + 1) { model.play(i, in: queue) } } }.padding(6).boxed()
+                    if feed.hasMore { Button(feed.busy ? L("Yükleniyor", "Loading") : L("Daha fazla göster", "Show More")) { feed.more() }.disabled(feed.busy).frame(maxWidth: .infinity) }
                 }
             }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44)
         }.navigationTitle(full.title).onAppear { feed.load() }
@@ -287,10 +287,10 @@ struct LessonRow: View {
                     if f == 1 { Circle().fill(.primary) } else if f > 0 { Circle().trim(from: 0, to: f).stroke(Color.brand, lineWidth: 2.5).rotationEffect(.degrees(-90)).padding(1) }
                     Text("\(number)").font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(f == 1 ? Color(nsColor: .windowBackgroundColor) : .primary)
                 }.frame(width: 27, height: 27)
-                Text(item.title).lineLimit(2).multilineTextAlignment(.leading).font(compact ? .callout : .body).fontWeight(current ? .semibold : .regular)
+                Text(item.title).lineLimit(2).multilineTextAlignment(.leading).font(.system(size: compact ? 13 : 14)).fontWeight(current ? .semibold : .regular)
                 Spacer(minLength: 8)
                 if item.seconds > 0 { Text(clock(item.seconds)).font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
-            }.padding(.horizontal, 10).padding(.vertical, compact ? 7 : 9).background(current ? Color.brand.opacity(0.14) : hover ? Color.primary.opacity(0.05) : .clear, in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
+            }.padding(.horizontal, 10).padding(.vertical, compact ? 7 : 9).background(current ? Color.brand.opacity(0.14) : hover ? Color.primary.opacity(0.05) : .clear, in: .rect(cornerRadius: Layout.item)).contentShape(.rect)
         }.buttonStyle(.plain).onHover { hover = $0 }.contextMenu { ItemMenu(item: item) }.accessibilityValue(f == 1 ? L("Bitti", "Finished") : "")
     }
 }
@@ -303,8 +303,8 @@ struct ChannelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HStack {
-                    Text(channel.name).font(.title(34)); Spacer()
-                    Button { model.toggleFollow(channel) } label: { Label(on ? L("Takipte", "Following") : L("Takip et", "Follow"), systemImage: on ? "checkmark" : "plus") }.controlSize(.large)
+                    Text(channel.name).font(.title(28)); Spacer()
+                    Button { model.toggleFollow(channel) } label: { Label(on ? L("Takipte", "Following") : L("Takip et", "Follow"), icon: on ? "check" : "plus") }
                 }
                 FeedGrid(feed: model.feed(.channel(channel)))
             }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Kürsü</string><string name="open">Kürsü\'de aç</string>
+    <string name="old">Kürsü, güncel bir Android System WebView istiyor. Play Store\'dan güncelleyip yeniden aç.</string>
+    <color name="bg">#FFF8F8</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:colorAccent">#A32B4E</item></style>
+</resources>
