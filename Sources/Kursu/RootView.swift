@@ -25,7 +25,6 @@ struct RootView: View {
         .overlay(alignment: .bottom) { ToastView() }
         .sheet(isPresented: $model.choosingTopics) { TopicChooser() }
         .sheet(isPresented: $model.welcoming, onDismiss: { model.library.preferences.welcomed = true }) { WelcomeView() }
-        .sheet(isPresented: $model.showingAbout) { AboutView() }
         .task {
             #if DEBUG
             if Tour.isOn { return }
@@ -46,6 +45,8 @@ struct RootView: View {
         case .channels: ChannelsScreen()
         case .finished: FinishedScreen()
         case .notes: NotesScreen()
+        case .settings: SettingsScreen()
+        case .about: AboutScreen()
         case .collection(let id): CollectionScreen(id: id).id(id)
         }
     }
@@ -86,7 +87,8 @@ struct Sidebar: View {
             }.scrollIndicators(.never)
             VStack(spacing: 0) {
                 if !model.signedIn { NavRow(title: L("YouTube'a giriş yap", "Sign In to YouTube"), icon: "user-circle") { model.webTask = .signIn } }
-                SettingsLink { NavLabel(title: L("Ayarlar", "Settings"), icon: "settings") }.buttonStyle(NavStyle(on: false))
+                row(.settings, L("Ayarlar", "Settings"), "settings")
+                row(.about, L("Hakkında", "About"), "info-circle")
             }.padding(.top, 6)
         }.padding(.horizontal, 8).padding(.bottom, 8)
     }

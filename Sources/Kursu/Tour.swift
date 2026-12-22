@@ -16,7 +16,7 @@ import WebKit
         Task {
             window?.setContentSize(.init(width: 1240, height: 820)); await wait(1)
             m.library.preferences.language = .tr
-            switch name { case "izleme": await watch(); case "tema": for t in ["light", "dark", "light", "system"] { m.library.preferences.theme = t; m.applyTheme(); await wait(0.8); let b = window?.standardWindowButton(.closeButton); say(t, b?.frame ?? .zero, b?.superview?.frame ?? .zero); m.path = t == "dark" ? [] : [.topic("code"), .sub("code.python")]; await wait(0.8); let c = window?.standardWindowButton(.closeButton); say("sayfa", c?.frame ?? .zero, c === b, c?.superview?.frame ?? .zero); m.section = t == "dark" ? .notes : .explore; await wait(0.8); let d = window?.standardWindowButton(.closeButton); say("bölüm", d?.frame ?? .zero) }; await shot("tema"); case "konular": await topics(); case "kaydir": await scroll(); case "akici": await smooth(); case "yuk": await load(); case "tek": await single(); case "gercek": await real(); case "tara": await scan(); case "giris": await signIn(); default: await screens() }
+            switch name { case "izleme": await watch(); case "ayar": for t in ["light", "dark"] { m.library.preferences.theme = t; m.applyTheme(); m.show(.settings); await shot("ayar-" + t); m.show(.about); await shot("hakkinda-" + t); m.show(.explore); await shot("kesfet-" + t) }; case "tema": for t in ["light", "dark", "light", "system"] { m.library.preferences.theme = t; m.applyTheme(); await wait(0.8); let b = window?.standardWindowButton(.closeButton); say(t, b?.frame ?? .zero, b?.superview?.frame ?? .zero); m.path = t == "dark" ? [] : [.topic("code"), .sub("code.python")]; await wait(0.8); let c = window?.standardWindowButton(.closeButton); say("sayfa", c?.frame ?? .zero, c === b, c?.superview?.frame ?? .zero); m.section = t == "dark" ? .notes : .explore; await wait(0.8); let d = window?.standardWindowButton(.closeButton); say("bölüm", d?.frame ?? .zero) }; await shot("tema"); case "konular": await topics(); case "kaydir": await scroll(); case "akici": await smooth(); case "yuk": await load(); case "tek": await single(); case "gercek": await real(); case "tara": await scan(); case "giris": await signIn(); default: await screens() }
             exit(0)
         }
     }
@@ -106,7 +106,7 @@ import WebKit
         for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
         let dark = ProcessInfo.processInfo.environment["KURSU_TEMA"] == "dark"; m.library.preferences.theme = dark ? "dark" : "light"; m.applyTheme()
         await wait(5); await grab("01"); m.path = [.topic("home")]; await wait(6); await grab("02"); m.path = [.sub("trade.welding")]; await wait(6); await grab("03")
-        m.path = []; m.choosingTopics = true; await grab("04"); m.choosingTopics = false; await wait(0.8); m.showingAbout = true; await grab("05"); m.showingAbout = false; await wait(0.8); m.welcoming = true; await grab("06"); m.welcoming = false; await wait(0.8)
+        m.path = []; m.choosingTopics = true; await grab("04"); m.choosingTopics = false; await wait(0.8); m.show(.about); await grab("05"); m.show(.explore); await wait(0.8); m.welcoming = true; await grab("06"); m.welcoming = false; await wait(0.8)
         m.webTask = .signIn; await wait(6); await grab("07"); m.webTask = nil; await wait(0.8)
         m.player.webView.configuration.userContentController.addUserScript(WKUserScript(source: silence, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let l = Item(kind: .list, id: "PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr", title: "Essence of calculus", channel: "3Blue1Brown"), f = m.feed(.playlist(l.id)); m.path = [.list(l)]; await ready(f); await grab("08")
@@ -166,7 +166,7 @@ import WebKit
         let b = p.time; await wait(3); say("oynamaya devam", b, p.time)
         m.play(Item(kind: .video, id: "zzzzzzzzzzz", title: "Olmayan video", channel: "Deneme", seconds: 100, coverID: "zzzzzzzzzzz")); say("uyarı", await until(15) { p.refused }); await grab("31")
         p.close(); m.path = []; m.library.preferences.theme = "light"; m.applyTheme(); await wait(4); await grab("32")
-        m.path = [.sub("trade.welding")]; await wait(3); await grab("33"); m.path = []; m.showingAbout = true; await grab("34")
+        m.path = [.sub("trade.welding")]; await wait(3); await grab("33"); m.path = []; m.show(.about); await grab("34")
     }
     private static func signIn() async {
         for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }

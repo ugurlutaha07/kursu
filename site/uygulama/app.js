@@ -154,7 +154,7 @@ const PAGES = {
       + (go.length ? shelf(L('Kaldığın yerden', 'Pick Up Where You Left Off'), go.slice(0, 8).map(p => p.item), more('go', 'progress', L('Tümü', 'See All')), left) : '')
       + (due.length ? shelf(L('Bugün tekrar', 'Review Today'), due.slice(0, 8).map(r => r.item), more('go', 'reviews', L('Tümü', 'See All'))) : '')
       + `<div class="tiles">${tiles()}</div>` + shelves().map(s => holder(feed('lists', s.id), 'shelf', {title: L(`${nameOf(s)}: oynatma listeleri`, `${nameOf(s)}: playlists`), sub: s.id})).join('')
-      + `<footer class="foot">${L('Kürsü ücretsiz ve açık kaynaktır. © 2026 Taha Uğurlu, MIT lisansı.', 'Kürsü is free and open source. © 2026 Taha Uğurlu, MIT License.')} ${more('go', 'about', L('Hakkında', 'About'))}</footer>`;
+      + `<footer class="foot">${L('Kürsü ücretsiz ve açık kaynaktır. © 2026 Taha Uğurlu, MIT lisansı.', 'Kürsü is free and open source. © 2026 Taha Uğurlu, MIT License.')}</footer>`;
   },
   topic({id}) {
     const t = topics.find(x => x.id === id);
@@ -208,7 +208,7 @@ const PAGES = {
       + `<h3>${L('Süzgeç', 'Filter')}</h3><div class="group">${row(L('Sıkı süzgeç', 'Strict filter'), L('Yalnızca Eğitim kategorisi ve açıkça ders olan bilim videoları gösterilir.', 'Shows only the Education category and science videos that are clearly lessons.'), sw('strict'))}</div>`
       + (host.guard ? `<h3>YouTube</h3><div class="group">${row(L('Ana sayfa ve Shorts yerine Kürsü açılsın', 'Open Kürsü instead of the home page and Shorts'), L("youtube.com'a girdiğinde öneri akışı yerine burası gelir. Video bağlantıları eskisi gibi açılır.", 'When you go to youtube.com you land here instead of the feed. Links to videos open as usual.'), `<button class="switch" role="switch" aria-checked="${host.guard.on}" ${act('guard')}><i></i></button>`)}</div>` : '')
       + people('trusted', L('Her zaman izin verilen kanallar', 'Always allowed channels'), L('Kanal yok', 'No channels')) + people('blocked', L('Gizlenen kanallar', 'Hidden channels'), L('Kanal yok', 'No channels')) + people('hidden', L('Gizlenen videolar', 'Hidden videos'), L('Video yok', 'No videos'))
-      + `<h3>${L('Yedek', 'Backup')}</h3><div class="group">${row(L('Kitaplığını taşı', 'Move your library'), L('Yedek dosyası Mac, Windows, Linux, Android ve iPhone sürümlerinde açılır.', 'A backup opens in the Mac, Windows, Linux, Android and iPhone versions.'), `<div class="btns">${button('export', '', L('Yedekle', 'Back Up'), 'download')}${button('import', '', L('Yükle', 'Restore'), 'upload')}</div>`)}</div><div class="group"><button class="line" ${act('go', 'about')}>${icon('info-circle')}<span class="grow">${L('Kürsü hakkında', 'About Kürsü')}</span>${icon('chevron-right', 'chev')}</button></div>`;
+      + `<h3>${L('Yedek', 'Backup')}</h3><div class="group">${row(L('Kitaplığını taşı', 'Move your library'), L('Yedek dosyası Mac, Windows, Linux, Android ve iPhone sürümlerinde açılır.', 'A backup opens in the Mac, Windows, Linux, Android and iPhone versions.'), `<div class="btns">${button('export', '', L('Yedekle', 'Back Up'), 'download')}${button('import', '', L('Yükle', 'Restore'), 'upload')}</div>`)}</div>${PHONE ? `<div class="group"><button class="line" ${act('go', 'about')}>${icon('info-circle')}<span class="grow">${L('Kürsü hakkında', 'About Kürsü')}</span>${icon('chevron-right', 'chev')}</button></div>` : ''}`;
   },
   about() {
     const part = (t, x) => `<h3>${h(t)}</h3><p>${h(x)}</p>`;
@@ -294,7 +294,7 @@ function paintMini() {
 /* ---------- Gezinme ---------- */
 let stack = [{v: 'explore', root: 'explore'}], at = 0;
 const here = () => stack[at];
-const ROOTS = new Set(['explore', 'search', 'library', 'settings', 'progress', 'reviews', 'notes', 'finished', 'liked', 'later', 'lists', 'channels', 'collection']);
+const ROOTS = new Set(['explore', 'search', 'library', 'settings', ...(PHONE ? [] : ['about']), 'progress', 'reviews', 'notes', 'finished', 'liked', 'later', 'lists', 'channels', 'collection']);
 const PHONE_ROOT = {explore: 'explore', search: 'search', settings: 'library'};
 function go(r, silent) {
   const cur = here(); if (cur.v === r.v && JSON.stringify({...cur, y: 0, root: 0}) === JSON.stringify({...r, y: 0, root: 0})) return;
@@ -326,7 +326,7 @@ function paintNav() {
   $('#back').hidden = PHONE ? ROOTS.has(here().v) && here().root === here().v || at === 0 : false; $('#back').disabled = at === 0; $('#back').setAttribute('aria-label', L('Geri', 'Back'));
   if (PHONE) { n.innerHTML = item('explore', L('Keşfet', 'Explore'), 'layout-grid') + item('search', L('Ara', 'Search'), 'search') + item('library', L('Kitaplık', 'Library'), 'books'); return; }
   const y = $('.list', n)?.scrollTop || 0;
-  n.innerHTML = `<div class="list">${item('explore', L('Keşfet', 'Explore'), 'layout-grid')}${SECTIONS().map(([t, l]) => `<h6>${h(t)}</h6>${l.map(x => item(...x)).join('')}`).join('')}<h6>${L('Koleksiyonlar', 'Collections')}</h6>${lib.collections.map(c => item('collection' + c.id, c.name, 'folder', act('collection', c.id))).join('')}<button ${act('newCollection')}>${icon('plus')}<span>${L('Yeni koleksiyon', 'New Collection')}</span></button></div><div class="end">${signedIn ? item('settings', L('Hesap bağlı', 'Signed In'), 'user-circle') : `<button ${act('site', 'login')}>${icon('user-circle')}<span>${L("YouTube'a giriş yap", 'Sign In to YouTube')}</span></button>`}${item('settings', L('Ayarlar', 'Settings'), 'settings')}</div>`;
+  n.innerHTML = `<div class="list">${item('explore', L('Keşfet', 'Explore'), 'layout-grid')}${SECTIONS().map(([t, l]) => `<h6>${h(t)}</h6>${l.map(x => item(...x)).join('')}`).join('')}<h6>${L('Koleksiyonlar', 'Collections')}</h6>${lib.collections.map(c => item('collection' + c.id, c.name, 'folder', act('collection', c.id))).join('')}<button ${act('newCollection')}>${icon('plus')}<span>${L('Yeni koleksiyon', 'New Collection')}</span></button></div><div class="end">${signedIn ? item('settings', L('Hesap bağlı', 'Signed In'), 'user-circle') : `<button ${act('site', 'login')}>${icon('user-circle')}<span>${L("YouTube'a giriş yap", 'Sign In to YouTube')}</span></button>`}${item('settings', L('Ayarlar', 'Settings'), 'settings')}${item('about', L('Hakkında', 'About'), 'info-circle')}</div>`;
   if (signedIn) $('.end button', n).remove(); $('.list', n).scrollTop = y;
   const q = $('#top .search input'); if (q && document.activeElement !== q) { q.value = here().v === 'search' ? here().q || '' : ''; q.placeholder = L('Ne öğrenmek istersen yaz', 'Type what you want to learn'); }
 }

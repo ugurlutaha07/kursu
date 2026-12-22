@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-enum Section: Hashable { case explore, progress, reviews, liked, later, lists, channels, finished, notes, collection(UUID) }
+enum Section: Hashable { case explore, progress, reviews, liked, later, lists, channels, finished, notes, settings, about, collection(UUID) }
 enum Route: Hashable { case topic(String), sub(String), search(String), list(Item), channel(Library.Channel), watch }
 
 /// Uygulamanın durumu: gezinme, kayıt ve listeler.
@@ -27,7 +27,6 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     var query = ""
     var choosingTopics = false
     var welcoming = false
-    var showingAbout = false
     private(set) var signedIn = false
     var toast: Toast?
     var webTask: WebTask?

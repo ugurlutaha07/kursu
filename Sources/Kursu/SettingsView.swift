@@ -2,44 +2,70 @@ import KursuCore
 import SwiftUI
 import WebKit
 
-struct SettingsView: View {
+/// Ayarlar ve Hakkında'nın kartı: düz zemin, tek ve eşit kalınlıkta kenar
+struct Card<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).fontWeight(.semibold).accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) { content }.boxed()
+        }
+    }
+}
+private struct Line<Control: View>: View {
+    let title: String
+    var note = "", first = false
+    @ViewBuilder var control: Control
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) { Text(title); if !note.isEmpty { Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } }
+            Spacer(minLength: 12); control
+        }.padding(.horizontal, 16).padding(.vertical, 9).frame(minHeight: 50).overlay(alignment: .top) { if !first { Color.line.frame(height: 1).padding(.horizontal, 16) } }
+    }
+}
+
+struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         @Bindable var model = model
-        Form {
-            SwiftUI.Section(L("Süzgeç", "Filter")) {
-                Picker(selection: $model.library.preferences.strict) { Text(L("Dengeli", "Balanced")).tag(false); Text(L("Sıkı", "Strict")).tag(true) } label: {
-                    Text(L("Düzey", "Level")); Text(model.library.preferences.strict ? L("Yalnızca YouTube'un Eğitim kategorisi, kurslar ve teknoloji dersleri.", "Only YouTube's Education category, courses and technology lessons.") : L("Eğitim ve bilim içerikleri, ayrıca başlığından ders olduğu anlaşılan diğer videolar.", "Education and science, plus other videos whose title is clearly a lesson."))
-                }.pickerStyle(.segmented)
-                channels(L("Her zaman izinli kanallar", "Always Allowed Channels"), \.trusted); channels(L("Gizli kanallar", "Hidden Channels"), \.blocked)
-                if !model.library.hidden.isEmpty { LabeledContent(L("Gizlediğin videolar", "Hidden Videos")) { Text("\(model.library.hidden.count)"); Button(L("Hepsini geri getir", "Restore All")) { model.library.hidden = []; model.dropFeeds() } } }
+        let l = model.library
+        Screen(title: L("Ayarlar", "Settings"), width: 756) {} content: {
+            Card(title: L("Hesap", "Account")) {
+                Line(title: model.signedIn ? L("Hesap bağlı", "Signed In") : L("YouTube hesabın", "Your YouTube account"), note: L("Giriş Google'ın kendi sayfasında yapılır. Premium'un varsa videolar reklamsız oynar.", "You sign in on Google's own page. With Premium, videos play without ads."), first: true) {
+                    if model.signedIn { Button(L("Çıkış yap", "Sign Out")) { Task { await model.signOut() } } } else { Button(L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.main) }
+                }
+                Line(title: L("Videoları tarayıcımda aç", "Open Videos in My Browser"), note: L("Zaten giriş yaptığın tarayıcı kullanılır. Notlar ve kaldığın yer kaydedilmez.", "Uses the browser you are already signed in to. Notes and progress are not saved.")) { Flip(L("Videoları tarayıcımda aç", "Open Videos in My Browser"), Binding { l.preferences.inBrowser == true } set: { model.library.preferences.inBrowser = $0 }) }
             }
-            SwiftUI.Section(L("Görünüm", "Appearance")) {
-                Picker(L("Tema", "Theme"), selection: $model.library.preferences.theme) { Text(L("Sistem", "System")).tag("system"); Text(L("Açık", "Light")).tag("light"); Text(L("Koyu", "Dark")).tag("dark") }.pickerStyle(.segmented)
-                Toggle(isOn: $model.library.preferences.covers) { Text(L("Kapak görselleri", "Thumbnails")); Text(L("Kapatırsan videolar yalnızca yazı olarak listelenir.", "Turn off to list videos as text only.")) }
-                Picker(L("Dil", "Language"), selection: $model.library.preferences.language) { Text("Türkçe").tag(Language.tr); Text("English").tag(Language.en) }
+            Card(title: L("Görünüm", "Appearance")) {
+                Line(title: L("Dil", "Language"), first: true) { Seg($model.library.preferences.language, [(.tr, "Türkçe"), (.en, "English")]) }
+                Line(title: L("Tema", "Theme")) { Seg($model.library.preferences.theme, [("system", L("Sistem", "System")), ("light", L("Açık", "Light")), ("dark", L("Koyu", "Dark"))]) }
+                Line(title: L("Kapak görselleri", "Thumbnails"), note: L("Kapatırsan videolar yalnızca yazı olarak listelenir.", "Turn off to list videos as text only.")) { Flip(L("Kapak görselleri", "Thumbnails"), $model.library.preferences.covers) }
             }
-            SwiftUI.Section(L("YouTube hesabı", "YouTube Account")) {
-                LabeledContent {
-                    if model.signedIn { Button(L("Çıkış yap", "Sign Out")) { Task { await model.signOut() } } } else { Button(L("Giriş yap", "Sign In")) { NSApp.keyWindow?.close(); model.webTask = .signIn } }
-                } label: { Text(model.signedIn ? L("Giriş yapıldı", "Signed In") : L("Giriş yapılmadı", "Not Signed In")); Text(L("Premium üyeliğin varsa videolar reklamsız oynar.", "With Premium, videos play without ads.")) }
-                Toggle(isOn: Binding { model.library.preferences.inBrowser == true } set: { model.library.preferences.inBrowser = $0 }) { Text(L("Videoları tarayıcımda aç", "Open Videos in My Browser")); Text(L("Zaten giriş yaptığın tarayıcı kullanılır. Notlar ve kaldığın yer kaydedilmez.", "Uses the browser you are already signed in to. Notes and progress are not saved.")) }
+            Card(title: L("Süzgeç", "Filter")) {
+                Line(title: L("Düzey", "Level"), note: l.preferences.strict ? L("Yalnızca YouTube'un Eğitim kategorisi, kurslar ve teknoloji dersleri.", "Only YouTube's Education category, courses and technology lessons.") : L("Eğitim ve bilim içerikleri, ayrıca başlığından ders olduğu anlaşılan diğer videolar.", "Education and science, plus other videos whose title is clearly a lesson."), first: true) { Seg($model.library.preferences.strict, [(false, L("Dengeli", "Balanced")), (true, L("Sıkı", "Strict"))]) }
+                if !l.hidden.isEmpty { Line(title: L("Gizlediğin videolar: \(l.hidden.count)", "Hidden videos: \(l.hidden.count)")) { Button(L("Hepsini geri getir", "Restore All")) { model.library.hidden = []; model.dropFeeds() } } }
             }
-            SwiftUI.Section(L("Kitaplığın", "Your Library")) {
-                LabeledContent { Button(L("Yedekle", "Back Up")) { model.exportLibrary() }; Button(L("Geri yükle", "Restore")) { model.importLibrary() } } label: { Text(L("Yedek", "Backup")); Text(L("Beğenilerin, notların ve koleksiyonların tek dosyada.", "Your likes, notes and collections in one file.")) }
-                if model.library.searches?.isEmpty == false { LabeledContent(L("Son aramalar", "Recent Searches")) { Button(L("Temizle", "Clear")) { model.library.searches = nil } } }
+            channels(L("Her zaman izinli kanallar", "Always Allowed Channels"), \.trusted); channels(L("Gizli kanallar", "Hidden Channels"), \.blocked)
+            Card(title: L("Kitaplığın", "Your Library")) {
+                Line(title: L("Yedek", "Backup"), note: L("Beğenilerin, notların ve koleksiyonların tek dosyada. Diğer cihazlardaki Kürsü de açabilir.", "Your likes, notes and collections in one file. Kürsü on your other devices can open it too."), first: true) { HStack { Button(L("Yedekle", "Back Up")) { model.exportLibrary() }; Button(L("Geri yükle", "Restore")) { model.importLibrary() } } }
+                if l.searches?.isEmpty == false { Line(title: L("Son aramalar", "Recent Searches")) { Button(L("Temizle", "Clear")) { model.library.searches = nil } } }
             }
         }
-        .formStyle(.grouped).frame(width: 560, height: 560)
         .onChange(of: model.library.preferences.theme) { model.applyTheme() }
-        .onChange(of: model.library.preferences.strict) { model.dropFeeds(); model.path = [] }
-        .onChange(of: model.library.preferences.language) { model.dropFeeds(); model.path = [] }
+        .onChange(of: model.library.preferences.strict) { model.dropFeeds() }
+        .onChange(of: model.library.preferences.language) { model.dropFeeds() }
     }
     @ViewBuilder private func channels(_ title: String, _ key: WritableKeyPath<Library, [Library.Channel]>) -> some View {
-        if !model.library[keyPath: key].isEmpty {
-            LabeledContent(title) { VStack(alignment: .trailing) { ForEach(model.library[keyPath: key]) { c in HStack { Text(c.name); Button(L("Kaldır", "Remove"), systemImage: "xmark") { model.library[keyPath: key].removeAll { $0.id == c.id }; model.dropFeeds() }.labelStyle(.iconOnly).buttonStyle(.borderless) } } } }
-        }
+        let l = model.library[keyPath: key]
+        if !l.isEmpty { Card(title: title) { ForEach(l) { c in Line(title: c.name, first: c.id == l.first?.id) { IconButton(L("Kaldır", "Remove"), "x") { model.library[keyPath: key].removeAll { $0.id == c.id }; model.dropFeeds() } } } } }
     }
+}
+private struct Flip: View {
+    let title: String
+    @Binding var on: Bool
+    init(_ title: String, _ on: Binding<Bool>) { self.title = title; _on = on }
+    var body: some View { Toggle(title, isOn: $on).toggleStyle(.switch).labelsHidden().tint(.brand) }
 }
 
 /// YouTube'un ve Google'ın kendi sayfaları: giriş, çerez seçimi, doğrulama

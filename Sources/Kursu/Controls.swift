@@ -98,7 +98,7 @@ struct Seg<V: Hashable>: View {
             @State private var hover = false
             var body: some View {
                 c.label.fontWeight(.medium).lineLimit(1).padding(.horizontal, 13).frame(height: Layout.control)
-                    .background(on ? Color.paper : hover ? .hover : .clear, in: .rect(cornerRadius: Layout.small))
+                    .background(on || hover ? Color.hover : .clear, in: .rect(cornerRadius: Layout.small)).background(on ? Color.paper : .clear, in: .rect(cornerRadius: Layout.small))
                     .overlay { if on { RoundedRectangle(cornerRadius: Layout.small).strokeBorder(LinearGradient(colors: [.line, .edge], startPoint: .init(x: 0, y: 0.9), endPoint: .bottom)) } }
                     .contentShape(.rect).onHover { hover = $0 }
             }

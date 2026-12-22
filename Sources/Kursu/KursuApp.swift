@@ -13,7 +13,6 @@ import SwiftUI
         }
         .defaultSize(width: 1240, height: 820).windowStyle(.hiddenTitleBar)
         .commands { AppCommands(model: model) }
-        Settings { SettingsView().environment(model).tint(.brand) }
     }
 }
 
@@ -37,7 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppCommands: Commands {
     let model: AppModel
     var body: some Commands {
-        CommandGroup(replacing: .appInfo) { Button(L("Kürsü Hakkında", "About Kürsü")) { model.showingAbout = true } }
+        CommandGroup(replacing: .appInfo) { Button(L("Kürsü Hakkında", "About Kürsü")) { model.show(.about) } }
+        CommandGroup(replacing: .appSettings) { Button(L("Ayarlar", "Settings")) { model.show(.settings) }.keyboardShortcut(",") }
         CommandGroup(replacing: .newItem) {
             Button(L("Yeni koleksiyon", "New Collection")) { model.newCollection() }.keyboardShortcut("n")
         }

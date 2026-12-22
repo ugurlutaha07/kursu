@@ -247,7 +247,7 @@ print({k:len(v) for k,v in words.items()})
 
 # Mac uygulaması da aynı simgeleri kullanır: Sources/Kursu/Icons.swift
 js=open('web/icons.js').read(); svg=json.loads(js[js.index('{'):js.rindex('}')+1].replace(',\n}','\n}'))
-ui='layout-grid layout-sidebar-right alert-triangle player-play refresh notes circle-check heart heart-filled bookmark bookmark-filled playlist users user-circle settings plus star search arrow-left folder folder-plus dots-vertical trash x player-pause arrows-shuffle check history chevron-right'.split()
+ui='layout-grid info-circle layout-sidebar-right alert-triangle player-play refresh notes circle-check heart heart-filled bookmark bookmark-filled playlist users user-circle settings plus star search arrow-left folder folder-plus dots-vertical trash x player-pause arrows-shuffle check history chevron-right'.split()
 svg['picture-in-picture']='<path d="M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4"/><path d="M14 14m0 1a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z"/>'
 ui.append('picture-in-picture')
 names=sorted({v for v in m.values() if not v.startswith('t:')}|{n for n in ui if n in svg}); eksik=[n for n in ui if n not in svg]

@@ -30,13 +30,11 @@ struct WelcomeView: View {
     }
 }
 
-struct AboutView: View {
-    @Environment(\.dismiss) private var dismiss
+struct AboutScreen: View {
     @State private var showLicense = false
     private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
+        Screen(title: L("Hakkında", "About"), width: 756) {} content: {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 16) {
                         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 76, height: 76).accessibilityHidden(true)
@@ -48,11 +46,9 @@ struct AboutView: View {
                     part(L("Reklamlar", "Ads"), L("YouTube'un video reklamlarına dokunulmaz, çünkü videoları hazırlayanlar bu gelirle üretiyor. Reklamsız izlemenin yolu Premium hesabınla giriş yapmak.", "YouTube's video ads are left alone, because they pay the people who make the videos. To watch without them, sign in with your Premium account."))
                     DisclosureGroup(L("MIT lisansının metni", "Text of the MIT License"), isExpanded: $showLicense) { Text(license).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading) }
                     Text(L("Kürsü bağımsız bir projedir; YouTube veya Google ile bağlantılı değildir. YouTube, Google LLC'nin ticari markasıdır.", "Kürsü is an independent project, not affiliated with YouTube or Google. YouTube is a trademark of Google LLC.")).font(.callout).foregroundStyle(.secondary)
-                }.padding(28)
-            }
-            Divider()
-            HStack { Link(L("Kaynak kod", "Source Code"), destination: URL(string: "https://github.com/ugurlutaha07/kursu")!); Link(L("YouTube şartları", "YouTube Terms"), destination: URL(string: "https://www.youtube.com/t/terms")!).padding(.leading, 10); Spacer(); Button(L("Kapat", "Close")) { dismiss() }.keyboardShortcut(.defaultAction).foregroundStyle(.primary) }.tint(.brand).foregroundStyle(Color.brand).padding(.horizontal, 28).padding(.vertical, 16)
-        }.frame(width: 540, height: 620).background(Color.desk)
+                    HStack(spacing: 18) { Link(L("Kaynak kod", "Source Code"), destination: URL(string: "https://github.com/ugurlutaha07/kursu")!); Link(L("YouTube şartları", "YouTube Terms"), destination: URL(string: "https://www.youtube.com/t/terms")!) }.buttonStyle(.plain).fontWeight(.medium).foregroundStyle(Color.brand)
+                }.padding(24).frame(maxWidth: .infinity, alignment: .leading).boxed()
+        }
     }
     private func part(_ title: String, _ text: String) -> some View { VStack(alignment: .leading, spacing: 4) { Text(title).font(.headline); Text(text).fixedSize(horizontal: false, vertical: true) } }
     private var license: String { """

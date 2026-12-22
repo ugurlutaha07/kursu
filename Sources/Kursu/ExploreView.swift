@@ -26,10 +26,7 @@ struct ExploreView: View {
                         Button(L("Konuyu aç", "Open Topic")) { model.path.append(.sub(s.id)) }.buttonStyle(.plain).foregroundStyle(Color.brand).fontWeight(.medium)
                     }
                 }
-                HStack(spacing: 6) {
-                    Text(L("Kürsü ücretsiz ve açık kaynaktır. © 2026 Taha Uğurlu, MIT lisansı.", "Kürsü is free and open source. © 2026 Taha Uğurlu, MIT License.")).foregroundStyle(.secondary)
-                    Button(L("Hakkında", "About")) { model.showingAbout = true }.buttonStyle(.plain).foregroundStyle(Color.brand).fontWeight(.medium)
-                }.font(.callout).padding(.horizontal, Layout.side)
+                Text(L("Kürsü ücretsiz ve açık kaynaktır. © 2026 Taha Uğurlu, MIT lisansı.", "Kürsü is free and open source. © 2026 Taha Uğurlu, MIT License.")).foregroundStyle(.secondary).font(.callout).padding(.horizontal, Layout.side)
             }.padding(.top, 20).padding(.bottom, 32)
         }
         .navigationTitle(L("Keşfet", "Explore"))

@@ -2,12 +2,13 @@ import KursuCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-private struct Screen<Content: View, Extra: View>: View {
+struct Screen<Content: View, Extra: View>: View {
     let title: String
+    var width: CGFloat?
     @ViewBuilder var extra: Extra
     @ViewBuilder var content: Content
     var body: some View {
-        ScrollView { VStack(alignment: .leading, spacing: 24) { HStack(alignment: .lastTextBaseline) { Text(title).font(.title(28)); Spacer(); extra }; content }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44) }.navigationTitle(title)
+        ScrollView { VStack(alignment: .leading, spacing: 24) { HStack(alignment: .lastTextBaseline) { Text(title).font(.title(28)); Spacer(); extra }; content }.frame(maxWidth: width ?? .infinity, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44) }.navigationTitle(title)
     }
 }
 private struct Blank: View {
