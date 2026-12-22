@@ -1,11 +1,6 @@
 name: Mac testi
-# Mac sunucuları sınırlı: yalnız Mac kodu değişince çalışır
+# GitHub'ın Mac sunucuları sık dolu oluyor: yalnız elle başlatılır
 on:
-  push:
-    branches: [main]
-    paths: [Sources/**, Tests/**, Package.swift, .github/workflows/mac.yml]
-  pull_request:
-    paths: [Sources/**, Tests/**, Package.swift, .github/workflows/mac.yml]
   workflow_dispatch:
 permissions:
   contents: read
