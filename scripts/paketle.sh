@@ -1,8 +1,8 @@
 #!/bin/bash
-# Kürsü.app paketini dist klasörüne üretir.
+# Kürsü.app paketini ve kurulum penceresini (Kursu.dmg) dist klasörüne üretir.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-2.0.0}"
+VERSION="${VERSION:-2.1.0}"
 ARGS=(-c release --arch arm64 --arch x86_64)
 swift build "${ARGS[@]}"
 BIN="$(swift build "${ARGS[@]}" --show-bin-path)/Kursu"
@@ -33,4 +33,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --sign - "$APP"
+
+# Kurulum: pencerede Kürsü'yü Uygulamalar klasörüne sürüklemek yeterli
+STAGE="$(mktemp -d)"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -quiet -ov -volname "Kürsü" -srcfolder "$STAGE" -format UDZO dist/Kursu.dmg
+rm -rf "$STAGE"
 echo "$APP"
+echo "dist/Kursu.dmg"

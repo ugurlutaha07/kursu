@@ -10,15 +10,15 @@ struct WatchView: View {
         @Bindable var model = model
         HStack(spacing: 0) {
             GeometryReader { g in
-                let width = max(320, min(g.size.width - 40, (g.size.height - 128) * 16 / 9))
+                let width = max(320, min(g.size.width, (g.size.height - 116) * 16 / 9))
                 VStack(alignment: .leading, spacing: 14) {
                     ZStack {
                         PlayerHost(controller: player)
-                        if player.ended { EndCard() } else if let e = player.error { VStack(spacing: 12) { Text(e).multilineTextAlignment(.center); if let i = player.current { Button(L("Yeniden dene", "Try Again")) { model.play(i, at: player.time) } } }.foregroundStyle(.white).padding(24).background(.black.opacity(0.8), in: .rect(cornerRadius: 12)) }
+                        if player.ended { EndCard() } else if let e = player.error { TroubleCard(text: e) }
                     }
-                    .frame(width: width, height: width * 9 / 16).frame(maxWidth: .infinity)
-                    if let i = player.current { details(i) }
-                }.padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 18).frame(maxHeight: .infinity, alignment: .top)
+                    .frame(width: width, height: width * 9 / 16).frame(maxWidth: .infinity).background(.black)
+                    if let i = player.current { details(i).padding(.horizontal, 20) }
+                }.frame(maxHeight: .infinity, alignment: .top)
             }
             if model.showSide { Divider(); panel.frame(width: 310) }
         }
@@ -33,7 +33,7 @@ struct WatchView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(i.title).font(.title3.weight(.semibold)).lineLimit(1).textSelection(.enabled)
                 Spacer()
-                if player.isAd { Text(L("Reklam oynuyor", "Ad playing")).foregroundStyle(.secondary) }
+                if !model.signedIn { Button(player.isAd ? L("Premium'un varsa giriş yap", "Have Premium? Sign In") : L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.plain).fontWeight(.medium).foregroundStyle(Color.brand) }
             }
             HStack(spacing: 8) {
                 if let c = i.channelRef { Button(c.name) { model.path.append(.channel(c)) }.buttonStyle(.plain).foregroundStyle(.secondary) } else { Text(i.channel).foregroundStyle(.secondary) }
@@ -41,6 +41,7 @@ struct WatchView: View {
                 Menu {
                     ForEach([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], id: \.self) { r in Toggle(rateName(r), isOn: Binding { player.rate == r } set: { _ in player.setRate(r); model.library.preferences.rate = r }) }
                 } label: { Text(rateName(player.rate)).monospacedDigit() }.fixedSize().help(L("Oynatma hızı", "Playback speed"))
+                Button { player.pictureInPicture() } label: { Label(L("Küçük pencerede izle", "Picture in Picture"), systemImage: "pip.enter") }.labelStyle(.iconOnly).help(L("Küçük pencerede izle", "Picture in Picture"))
                 Button { model.toggleLike(i) } label: { Label(L("Beğen", "Like"), systemImage: model.isLiked(i) ? "heart.fill" : "heart").foregroundStyle(model.isLiked(i) ? Color.brand : .primary) }
                 Button { model.toggleLater(i) } label: { Label(L("Sonra izle", "Watch Later"), systemImage: model.isLater(i) ? "bookmark.fill" : "bookmark") }.labelStyle(.iconOnly).help(L("Sonra izle", "Watch Later"))
                 Menu { CollectionPicker(item: i) } label: { Label(L("Koleksiyona ekle", "Add to Collection"), systemImage: "folder.badge.plus") }.labelStyle(.iconOnly).fixedSize().help(L("Koleksiyona ekle", "Add to collection"))
@@ -65,6 +66,26 @@ struct WatchView: View {
     }
 }
 
+private struct TroubleCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlayerController.self) private var player
+    let text: String
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(player.refused ? L("YouTube bu videoyu açmadı", "YouTube did not open this video") : L("Video oynatılamadı", "The video could not be played")).font(.title(26))
+            if !text.isEmpty { Text(text).opacity(0.75).multilineTextAlignment(.center).lineLimit(4) }
+            if player.refused, !model.signedIn { Text(L("YouTube, giriş yapmadan izlemeyi bir süreliğine sınırlayabiliyor. Hesabınla giriş yap ya da biraz sonra yeniden dene.", "YouTube sometimes limits watching without an account for a while. Sign in, or try again later.")).multilineTextAlignment(.center) }
+            HStack {
+                if player.refused, !model.signedIn { Button(L("Giriş yap", "Sign In")) { model.webTask = .signIn }.buttonStyle(.borderedProminent) }
+                if let i = player.current {
+                    Button(L("Yeniden dene", "Try Again")) { model.play(i, in: player.queue, at: player.time) }
+                    Button(L("Tarayıcıda aç", "Open in Browser")) { NSWorkspace.shared.open(i.url) }
+                }
+            }.padding(.top, 4)
+        }.controlSize(.large).foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black).environment(\.colorScheme, .dark)
+    }
+}
+
 private struct EndCard: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerController.self) private var player
@@ -82,7 +103,7 @@ private struct EndCard: View {
                 }
             }
         }
-        .controlSize(.large).foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.92), in: .rect(cornerRadius: 12, style: .continuous)).environment(\.colorScheme, .dark)
+        .controlSize(.large).foregroundStyle(.white).padding(28).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.92)).environment(\.colorScheme, .dark)
     }
 }
 
@@ -101,7 +122,7 @@ private struct NotesPanel: View {
                 ScrollView { LazyVStack(alignment: .leading, spacing: 0) { ForEach(notes) { n in NoteRow(note: n) { player.seek(Double(n.time)) } delete: { if let i = player.current { model.library.removeNote(n.id, from: i.id) } } } }.padding(.horizontal, 14).padding(.vertical, 6) }
             }
             VStack(alignment: .trailing, spacing: 8) {
-                TextField(L("\(clock(moment ?? Int(player.time))) anına not yaz", "Write a note at \(clock(moment ?? Int(player.time)))"), text: $text, axis: .vertical).lineLimit(3...8).textFieldStyle(.plain).focused($focused).padding(10).background(Color.paper, in: .rect(cornerRadius: 9, style: .continuous)).overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(focused ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.separator)) }
+                TextField(L("\(clock(moment ?? Int(player.time))) anına not yaz", "Write a note at \(clock(moment ?? Int(player.time)))"), text: $text, axis: .vertical).lineLimit(3...8).textFieldStyle(.plain).focused($focused).padding(10).background(Color.paper, in: .rect(cornerRadius: Layout.item, style: .continuous)).overlay { RoundedRectangle(cornerRadius: Layout.item, style: .continuous).strokeBorder(focused ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.separator)) }
                     .onSubmit(add).onChange(of: text) { if text.isEmpty { moment = nil } else if moment == nil { moment = Int(player.time) } }
                 Button(L("Not ekle", "Add Note"), action: add).buttonStyle(.borderedProminent).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }.padding(14)

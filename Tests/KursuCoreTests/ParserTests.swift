@@ -39,4 +39,16 @@ private let sample = """
         #expect(Set(Topic.tree.map(\.id)).count == Topic.tree.count); #expect(subs.allSatisfy { Topic.find(sub: $0.id)?.sub == $0 })
         for l in Language.allCases { for t in Topic.tree { #expect(!t.subs(l).isEmpty); #expect(t.subs(l).allSatisfy { !$0.name(l).isEmpty }) } }
     }
+
+    @Test func istekPayi() async {
+        let r = Ration(limit: 2), t = Date.now
+        var got: [Bool] = []; for s in [0.0, 1, 2, 3700] { got.append(await r.take(now: t + s)) }
+        #expect(got == [true, true, false, true])
+        await r.rest(now: t + 3700); let resting = await r.take(now: t + 7200), after = await r.take(now: t + 7400); #expect(!resting && after)
+    }
+    @Test func konuDisiOneriAlinmaz() {
+        let good = (0..<8).map { Item(id: "k\($0)", title: "Kaynak nasıl yapılır \($0)", seconds: 600, views: 10) }
+        let r = TopicRanker.popular(related: good + [Item(id: "x", title: "Çalışma programı nasıl yapılır", seconds: 600, views: 999)], popular: [], query: "kaynak nasıl yapılır dersleri")
+        #expect(r.count == 8 && !r.contains { $0.id == "x" })
+    }
 }

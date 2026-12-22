@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppCommands: Commands {
     let model: AppModel
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) { Button(L("Kürsü Hakkında", "About Kürsü")) { model.showingAbout = true } }
         CommandGroup(replacing: .newItem) {
             Button(L("Yeni koleksiyon", "New Collection")) { model.newCollection() }.keyboardShortcut("n")
         }
@@ -55,6 +56,7 @@ struct AppCommands: Commands {
             Button(L("10 saniye geri", "Back 10 Seconds")) { p.skip(-10) }.keyboardShortcut(.leftArrow, modifiers: [.command, .option]).disabled(off)
             Button(L("10 saniye ileri", "Forward 10 Seconds")) { p.skip(10) }.keyboardShortcut(.rightArrow, modifiers: [.command, .option]).disabled(off)
             Button(L("Sonraki video", "Next Video")) { if let n = p.next { model.play(n, in: p.queue) } }.keyboardShortcut(.rightArrow, modifiers: [.command, .shift]).disabled(p.next == nil)
+            Button(L("Küçük pencerede izle", "Picture in Picture")) { p.pictureInPicture() }.keyboardShortcut("p", modifiers: [.command, .shift]).disabled(off)
             Divider()
             Button(L("Beğen", "Like")) { if let i = p.current { model.toggleLike(i) } }.keyboardShortcut("l").disabled(off)
             Button(L("Not yaz", "Write a Note")) { model.writeNote() }.keyboardShortcut("n", modifiers: [.command, .shift]).disabled(off)

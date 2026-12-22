@@ -12,6 +12,6 @@ jobs:
       - run: swift test
       - run: VERSION="${GITHUB_REF_NAME#v}" ./scripts/paketle.sh
       - run: ditto -c -k --keepParent "dist/Kürsü.app" Kursu-macOS.zip
-      - run: gh release create "$GITHUB_REF_NAME" Kursu-macOS.zip --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" Kursu-macOS.zip dist/Kursu.dmg --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

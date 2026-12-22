@@ -1,5 +1,7 @@
 import KursuCore
 import SwiftUI
+import UniformTypeIdentifiers
+import WebKit
 
 enum Section: Hashable { case explore, progress, reviews, liked, later, lists, channels, finished, notes, collection(UUID) }
 enum Route: Hashable { case topic(String), sub(String), search(String), list(Item), channel(Library.Channel), watch }
@@ -14,6 +16,9 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     var searching = false
     var query = ""
     var choosingTopics = false
+    var welcoming = false
+    var showingAbout = false
+    private(set) var signedIn = false
     var toast: Toast?
     var webTask: WebTask?
     var renaming: UUID?
@@ -25,6 +30,7 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     let filter = EducationFilter()
     @ObservationIgnored private var feeds: [Feed.Source: Feed] = [:]
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var accountKnown = false
     @ObservationIgnored private let file: URL
     @ObservationIgnored let cacheFolder: URL
 
@@ -42,6 +48,7 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
         client = YouTubeClient(userAgent: PlayerController.userAgent, cacheFolder: cacheFolder)
         player.onProgress = { [weak self] item, time, duration, ended in self?.library.record(item, time: time, duration: duration, ended: ended) }
         player.onWatched = { [weak self] in self?.library.addWatched($0) }
+        player.onRefused = { [weak self] in if let c = self?.client { Task { await c.rest() } } }
         player.rate = library.preferences.rate
     }
     private static func load(_ file: URL, old: URL?) -> Library {
@@ -59,8 +66,10 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     // MARK: Kayıt
     private func scheduleSave() {
         guard saveTask == nil else { return }
-        saveTask = Task { try? await Task.sleep(for: .seconds(1)); saveTask = nil; saveNow() }
+        saveTask = Task { try? await Task.sleep(for: .seconds(1)); saveTask = nil; saveInBackground() }
     }
+    /// Olağan kayıt ana iş parçacığını bekletmez, video oynarken takılma olmaz.
+    private func saveInBackground() { let l = library, f = file; Task.detached(priority: .utility) { try? JSONEncoder().encode(l).write(to: f, options: .atomic) } }
     func saveNow() { try? JSONEncoder().encode(library).write(to: file, options: .atomic) }
     func applyTheme() { NSApp.appearance = switch library.preferences.theme { case "light": NSAppearance(named: .aqua); case "dark": NSAppearance(named: .darkAqua); default: nil } }
 
@@ -69,6 +78,7 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
         if item.kind == .list { path.append(.list(item)) } else { play(item, in: queue) }
     }
     func play(_ item: Item, in queue: PlayerController.Queue? = nil, at time: Double? = nil) {
+        if library.preferences.inBrowser == true { NSWorkspace.shared.open(item.url); return }
         let p = library.progress[item.id]
         player.play(item, at: time ?? (p?.done == false ? p!.time : 0), queue: queue, lang: lang)
         if path.last != .watch { path.append(.watch) }
@@ -81,7 +91,7 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
         if let l = PageParser.link(q) { query = ""; return openLink(l) }
         let name = EducationFilter.normalize(q)
         if let s = Topic.tree.flatMap({ $0.subs(lang) }).first(where: { EducationFilter.normalize($0.name(lang)) == name }) { query = ""; push(.sub(s.id)); return }
-        push(.search(q))
+        library.addSearch(q); push(.search(q))
     }
     private func push(_ r: Route) { if path.last == r { return }; if case .search = path.last, case .search = r { path.removeLast() }; path.append(r) }
     /// Yapıştırılan bağlantı da aynı süzgeçten geçer.
@@ -97,6 +107,36 @@ enum Route: Hashable { case topic(String), sub(String), search(String), list(Ite
     }
     func failed(_ e: YouTubeError) { if e == .consent || e == .verify { webTask = .check } else { say(e.message.title) } }
     func say(_ text: String, action: (@MainActor () -> Void)? = nil) { toast = Toast(text: text, undo: action) }
+
+    func surprise() { if let s = Topic.tree.flatMap({ $0.subs(lang) }).randomElement() { path.append(.sub(s.id)) } }
+
+    // MARK: Hesap
+    /// Yalnızca oturum çerezinin varlığına bakılır; içeriği okunmaz, bir yere gönderilmez.
+    func checkAccount() async {
+        let on = await WKWebsiteDataStore.default().httpCookieStore.allCookies().contains { $0.name == "SAPISID" && $0.domain.hasSuffix("youtube.com") }
+        guard on != signedIn else { return }
+        let first = !accountKnown; accountKnown = true; signedIn = on
+        if !first { player.accountChanged(lang: lang) }
+    }
+    func signOut() async {
+        player.close(); await WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast); signedIn = false
+        say(L("Çıkış yapıldı", "Signed out"))
+    }
+    func start() async { await checkAccount(); accountKnown = true; if library.preferences.welcomed != true { welcoming = true } }
+
+    // MARK: Yedek
+    func exportLibrary() {
+        let p = NSSavePanel(); p.nameFieldStringValue = "Kürsü yedeği.json"; p.allowedContentTypes = [.json]
+        guard p.runModal() == .OK, let u = p.url else { return }
+        do { try JSONEncoder().encode(library).write(to: u, options: .atomic); say(L("Yedek kaydedildi", "Backup saved")) } catch { say(L("Yedek kaydedilemedi", "Backup could not be saved")) }
+    }
+    func importLibrary() {
+        let p = NSOpenPanel(); p.allowedContentTypes = [.json]
+        guard p.runModal() == .OK, let u = p.url else { return }
+        guard let d = try? Data(contentsOf: u), let l = try? JSONDecoder().decode(Library.self, from: d) else { return say(L("Bu dosya bir Kürsü yedeği değil", "This file is not a Kürsü backup")) }
+        let old = library; section = .explore; library = l; applyTheme(); dropFeeds()
+        say(L("Kitaplık yedekten yüklendi", "Library restored")) { [self] in library = old; applyTheme(); dropFeeds() }
+    }
 
     // MARK: Listeler
     func feed(_ s: Feed.Source) -> Feed {

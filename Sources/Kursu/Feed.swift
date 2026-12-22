@@ -45,7 +45,7 @@ import Observation
             if !page.title.isEmpty { title = page.title }
             next = page.next
             var seen = Set(rows.map(\.id)); let rules = model.library.rules, fresh = page.items.filter { seen.insert($0.id).inserted }
-            rows += fresh.map { Row(item: $0, verdict: judges ? model.filter.judge($0, category: .unasked, rules: rules) : .init(true, .allowed)) }
+            rows += fresh.map { Row(item: $0, verdict: judges ? first($0, rules) : .init(true, .allowed)) }
             phase = .ready; refresh()
             try await check(rows.filter { $0.verdict == nil }.map(\.item))
             writeCache()
@@ -53,6 +53,13 @@ import Observation
             let e = error as? YouTubeError ?? .network
             if rows.isEmpty { phase = .failed(e) } else { settle(); model.failed(e) }
         }
+    }
+    /// Konu listeleri zaten öğretici aramalardan gelir; açıkça uymayanlar elenir, gerisi için YouTube'a tek tek sorulmaz.
+    private func first(_ i: Item, _ rules: EducationFilter.Rules) -> Verdict? {
+        let v = model.filter.judge(i, category: .unasked, rules: rules)
+        if v != nil || rules.strict { return v }
+        if model.filter.signals(i.title).soft { return .init(false, .title) }
+        return switch source { case .search, .channel, .channels, .playlist: nil; default: .init(true, .category) }
     }
     private var judges: Bool { if case .playlist = source { false } else { true } }
 
@@ -98,17 +105,27 @@ import Observation
     /// Kategoriler beşerli sorulur; ekrana tek tek değil toplu yansıtılır ki liste titremesin.
     private func check(_ items: [Item]) async throws {
         guard !items.isEmpty else { return }
-        let client = model.client; var found: [String: KursuCore.Category] = [:], shown = ContinuousClock.now
+        let client = model.client, player = model.player; var found: [String: KursuCore.Category] = [:], shown = ContinuousClock.now
         func flush() {
             let rules = model.library.rules
             for k in rows.indices where rows[k].verdict == nil { if let c = found[rows[k].id] { rows[k].verdict = model.filter.judge(rows[k].item, category: c, rules: rules) } }
             found = [:]; shown = .now; refresh()
         }
-        try await withThrowingTaskGroup(of: (String, KursuCore.Category).self) { g in
-            var left = items[...]
-            func add() { if let i = left.popFirst() { g.addTask { (i.id, i.coverID.isEmpty ? .unknown : try await client.category(i.coverID)) } } }
-            for _ in 0..<5 { add() }
-            for try await (id, c) in g { found[id] = c; add(); if shown.duration(to: .now) > .milliseconds(350) { flush() } }
+        // Kanal başına tek soru; sayfa başına en çok 12
+        var groups: [[Item]] = [], place: [String: Int] = [:]
+        for i in items {
+            let key = i.kind == .list || i.channelID.isEmpty ? i.id : i.channelID
+            if let k = place[key] { groups[k].append(i) } else { place[key] = groups.count; groups.append([i]) }
+        }
+        for g in groups.dropFirst(12) { for i in g { found[i.id] = .unknown } }
+        try await withThrowingTaskGroup(of: ([Item], KursuCore.Category).self) { g in
+            var left = groups.prefix(12)
+            @MainActor func add() async throws {
+                while player.loading { try await Task.sleep(for: .milliseconds(200)) }      // önce video açılsın
+                if let l = left.popFirst(), let i = l.first { g.addTask { (l, i.coverID.isEmpty ? .unknown : try await client.category(i.coverID, channel: i.kind == .list ? "" : i.channelID)) } }
+            }
+            for _ in 0..<4 { try await add() }
+            for try await (l, c) in g { for i in l { found[i.id] = c }; try await add(); if shown.duration(to: .now) > .milliseconds(350) { flush() } }
         }
         flush()
     }

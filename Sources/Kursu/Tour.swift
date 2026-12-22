@@ -16,7 +16,7 @@ import WebKit
         Task {
             window?.setContentSize(.init(width: 1240, height: 820)); await wait(1)
             m.library.preferences.language = .tr
-            switch name { case "izleme": await watch(); case "konular": await topics(); case "kaydir": await scroll(); default: await screens() }
+            switch name { case "izleme": await watch(); case "konular": await topics(); case "kaydir": await scroll(); case "akici": await smooth(); case "yuk": await load(); case "tek": await single(); case "gercek": await real(); case "tara": await scan(); case "giris": await signIn(); default: await screens() }
             exit(0)
         }
     }
@@ -66,6 +66,114 @@ import WebKit
         p.seek(p.duration - 5); say("bitti", await until(15) { p.ended }); await shot("23-bitis"); say("kayıt", m.library.progress[i.id]!.done, "sıradaki", p.next?.title ?? "-", "izlenen", m.library.watched)
         if let n = p.next { m.play(n, in: p.queue); say("sonraki", await until(75) { p.time > 1 && !p.isAd && !p.ended }) }
         let pid = p.webView.value(forKey: "_webProcessIdentifier") as? Int ?? 0; say("PID", ProcessInfo.processInfo.processIdentifier, pid); await wait(14)
+    }
+    /// Oynatıcının düşürdüğü kareleri ve seçtiği biçimi ölçer. KURSU_DENEY ile seçenekler karşılaştırılır.
+    private static func smooth() async {
+        let p = m.player, w = p.webView, v = ProcessInfo.processInfo.environment["KURSU_DENEY"] ?? ""
+        for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
+        w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
+        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if v == "eski" { w.setValue(false, forKey: "drawsBackground") }
+        m.play(Item(kind: .video, id: "aircAruvnKk", title: "x", seconds: 1120, coverID: "aircAruvnKk"))
+        await until(60) { p.time > 3 && !p.isAd }
+        if v == "eski", let l = w.superview?.layer { l.cornerRadius = 12; l.cornerCurve = .continuous; l.masksToBounds = true }
+        if v == "eski" || v == "olc" { await wait(4); say("OLC", ProcessInfo.processInfo.processIdentifier, w.value(forKey: "_webProcessIdentifier") as? Int ?? 0, w.value(forKey: "_gpuProcessIdentifier") as? Int ?? 0); await wait(24); return }
+        for k in 0..<2 {
+            let r = try? await w.callAsyncJavaScript("""
+            const p=document.getElementById('movie_player'),v=p.querySelector('video.html5-main-video'),q=()=>v.getVideoPlaybackQuality(),a=q(),t=v.currentTime,n=performance.now();let raf=0,long=0,last=n,f=0,late=0,lf=0;
+            const loop=x=>{raf++;const g=x-last;if(g>50)long++;last=x;requestAnimationFrame(loop)};requestAnimationFrame(loop);
+            const vf=(x)=>{f++;if(lf&&x-lf>70)late++;lf=x;v.requestVideoFrameCallback(vf)};if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(vf);
+            await new Promise(r=>setTimeout(r,8000));const b=q(),s=p.getStatsForNerds?p.getStatsForNerds():{};
+            return JSON.stringify({kare:b.totalVideoFrames-a.totalVideoFrames,dusen:b.droppedVideoFrames-a.droppedVideoFrames,ilerleme:(v.currentTime-t).toFixed(2),sure:((performance.now()-n)/1000).toFixed(2),raf,uzun:long,vf:f,gec:late,boy:v.videoWidth+'x'+v.videoHeight,codec:s.codecs,res:s.resolution,gorunur:document.visibilityState,dugum:document.querySelectorAll('*').length,dpr:devicePixelRatio})
+            """, contentWorld: .page) ; say("AKICI", v, k, r ?? "-")
+        }
+        for (n, id) in ["IHZwWFHWa-w", "Ilg3gGewQ5U", "tIeHLnjs5U8", "aircAruvnKk"].enumerated() {
+            let t = Date.now; let start = n == 2 ? 120.0 : 0
+            p.play(Item(kind: .video, id: id, title: id, seconds: 900, coverID: id), at: start, queue: nil, lang: .tr)
+            await until(40) { !p.loading }; let a = -t.timeIntervalSinceNow; await until(60) { !p.isAd && p.time > start + 0.5 && !p.paused }
+            say("geçiş", id, String(format: "ilk yanıt %.1f oynuyor %.1f sn", a, -t.timeIntervalSinceNow), "konum", p.time, "adres", w.url?.query() ?? "")
+        }
+        say("PID", ProcessInfo.processInfo.processIdentifier, w.value(forKey: "_webProcessIdentifier") as? Int ?? 0); await wait(7)
+    }
+    /// Pencerenin gerçek görüntüsü (cam, gölge, video dahil)
+    private static func grab(_ n: String) async {
+        await wait(1.2); let w = window?.attachedSheet ?? window
+        let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); p.arguments = ["-x", "-o", "-l\(w?.windowNumber ?? 0)", folder.appendingPathComponent(n + ".png").path]; try? p.run(); await until(5) { !p.isRunning }
+    }
+    private static func real() async {
+        for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
+        let dark = ProcessInfo.processInfo.environment["KURSU_TEMA"] == "dark"; m.library.preferences.theme = dark ? "dark" : "light"; m.applyTheme()
+        await wait(5); await grab("01"); m.path = [.topic("home")]; await wait(6); await grab("02"); m.path = [.sub("trade.welding")]; await wait(6); await grab("03")
+        m.path = []; m.choosingTopics = true; await grab("04"); m.choosingTopics = false; await wait(0.8); m.showingAbout = true; await grab("05"); m.showingAbout = false; await wait(0.8); m.welcoming = true; await grab("06"); m.welcoming = false; await wait(0.8)
+        m.webTask = .signIn; await wait(6); await grab("07"); m.webTask = nil; await wait(0.8)
+        m.player.webView.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let l = Item(kind: .list, id: "PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr", title: "Essence of calculus", channel: "3Blue1Brown"), f = m.feed(.playlist(l.id)); m.path = [.list(l)]; await ready(f); await grab("08")
+        if let i = f.passed.first { m.play(i, in: .init(title: l.title, items: f.passed)); await until(40) { m.player.time > 6 && !m.player.isAd }; await grab("09"); m.back(); await grab("10") }
+    }
+    /// Konu sorgularının her birini tek istekle yoklar: süzgeçte kesin elenmeyen kaç sonuç var?
+    private static func scan() async {
+        let en = ProcessInfo.processInfo.environment["KURSU_LANG"] == "en"; let lang: Language = en ? .en : .tr
+        let subs = Topic.tree.flatMap { $0.subs(lang) }.dropFirst(0)
+        let new = subs.filter { s in ["computer", "family", "trade"].contains(String(s.id.split(separator: ".")[0])) || ProcessInfo.processInfo.environment["KURSU_YENI"]?.contains("," + s.id + ",") == true }
+        for s in new {
+            guard let r = try? await m.client.search(s.query(lang), scope: .videos, lang: lang) else { say("HATA", s.id); continue }
+            let ok = r.items.filter { m.filter.judge($0, category: .unasked)?.passes != false }, sure = r.items.filter { m.filter.judge($0, category: .unasked)?.passes == true }
+            say(s.id, "\(sure.count)+\(ok.count - sure.count)/\(r.items.count)", ok.prefix(2).map { String($0.title.prefix(46)) }.joined(separator: " ~ "))
+        }
+    }
+    /// Büyük pencerede yüksek kaliteli video oynarken arkada arama süzülür: indirilen veri, beklemeler, düşen kareler.
+    private static func load() async {
+        for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
+        window?.setContentSize(.init(width: 1900, height: 1100)); m.showSide = false
+        let p = m.player, w = p.webView; w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
+        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let quiet = ProcessInfo.processInfo.environment["KURSU_DENEY"] == "sakin"
+        let env = ProcessInfo.processInfo.environment["KURSU_DENEY"] ?? ""; _ = quiet
+        if env == "seffaf" { w.setValue(false, forKey: "drawsBackground") }
+        m.play(Item(kind: .video, id: ProcessInfo.processInfo.environment["KURSU_VIDEO"] ?? "LXb3EKWsInQ", title: "x", seconds: 314, coverID: "LXb3EKWsInQ"))
+        for k in 0..<12 {
+            await wait(1); let r = try? await w.evaluateJavaScript("(()=>{const p=document.getElementById('movie_player'),v=p&&p.querySelector('video.html5-main-video');if(!v)return document.readyState+' video yok '+document.title.slice(0,40);return [document.readyState,'durum',p.getPlayerState&&p.getPlayerState(),'hazir',v.readyState,'ag',v.networkState,'t',v.currentTime.toFixed(1),'tampon',v.buffered.length?v.buffered.end(v.buffered.length-1).toFixed(0):0,'duraklat',v.paused,'reklam',p.classList.contains('ad-showing'),v.videoHeight].join(' ')})()")
+            say(env, k + 1, r ?? "yanıt yok", "| uygulama t", p.time, "reklam", p.isAd, p.error ?? ""); if env == "iz" ? false : p.time > 0.3 && !p.isAd { break }
+        }
+        if env == "iz" {
+            let r = try? await w.evaluateJavaScript("(()=>{const p=document.getElementById('movie_player'),r=p.getPlayerResponse&&p.getPlayerResponse(),s=r&&r.playabilityStatus||{},f=window.ytInitialPlayerResponse||{};return JSON.stringify({durum:s.status,neden:s.reason,ilk:(f.playabilityStatus||{}).status,ilkNeden:(f.playabilityStatus||{}).reason,akis:!!(r&&r.streamingData),reklamYuvasi:(r&&r.adSlots||[]).length,hata:(p.querySelector('.ytp-error')||{}).innerText,sinif:p.className,overlay:[...document.querySelectorAll('ytd-enforcement-message-view-model,yt-playability-error-supported-renderers,tp-yt-paper-dialog,ytd-consent-bump-v2-lightbox')].map(e=>e.tagName+':'+e.innerText.slice(0,120))})})()")
+            say("YANIT", r ?? "-"); if let i = try? await w.takeSnapshot(configuration: nil), let t = i.tiffRepresentation { try? NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("o.png")) }
+            return
+        }
+        if env == "cizgisiz" { _ = try? await w.evaluateJavaScript("document.querySelectorAll('style').forEach(s=>{if(s.textContent.includes('page-manager{margin:0'))s.remove()})") }
+        if env == "kucuk" { window?.setContentSize(.init(width: 1000, height: 640)) }
+        let r = try? await w.callAsyncJavaScript("""
+        const p=document.getElementById('movie_player'),v=p.querySelector('video.html5-main-video');if(q)p.setPlaybackQualityRange(q,q);await new Promise(r=>setTimeout(r,4000));
+        const T=[];let on=true;const cb=(n,m)=>{T.push([n,m.mediaTime,m.presentedFrames]);if(on)v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb);let raf=0;const rl=()=>{raf++;if(on)requestAnimationFrame(rl)};requestAnimationFrame(rl);
+        const a=v.getVideoPlaybackQuality();await new Promise(r=>setTimeout(r,8000));on=false;const b=v.getVideoPlaybackQuality(),g=T.slice(1).map((x,i)=>x[0]-T[i][0]).sort((x,y)=>x-y),mt=T.slice(1).map((x,i)=>Math.round((x[1]-T[i][1])*1000));
+        return ['fps',((b.totalVideoFrames-a.totalVideoFrames)/8).toFixed(1),'vfc',T.length/8,'raf',raf/8,'orta',g[g.length>>1].toFixed(1),'%95',g[Math.floor(g.length*.95)].toFixed(1),'max',g[g.length-1].toFixed(1),'atlanan',mt.filter(x=>x>25).length,p.getStatsForNerds().resolution,'boy',v.clientWidth+'x'+v.clientHeight].join(' ')
+        """, arguments: ["q": env == "dusuk" ? "hd720" : "hd1080"], contentWorld: .page)
+        say("KARE", env, r ?? "-")
+    }
+    /// En az istekle uçtan uca deneme: bir video, oynuyorsa bir arama.
+    private static func single() async {
+        for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
+        let p = m.player, w = p.webView; w.setValue(false, forKey: "windowOcclusionDetectionEnabled")
+        w.configuration.userContentController.addUserScript(WKUserScript(source: "setInterval(()=>document.querySelectorAll('video').forEach(v=>v.muted=true),50)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        m.play(Item(kind: .video, id: "aircAruvnKk", title: "But what is a neural network?", channel: "3Blue1Brown", seconds: 1120, coverID: "aircAruvnKk"))
+        let t = await until(30) { p.refused || p.time > 2 && !p.isAd }; await grab("30")
+        say("oynuyor", !p.refused && t > 0, "red", p.refused, p.error ?? "", "reklam", p.isAd, "süre", t)
+        guard !p.refused, ProcessInfo.processInfo.environment["KURSU_DENEY"] == "arama" else { return }
+        for q in ["kara delik", "ekmek yapımı"] { let f = m.feed(.search(q)); f.load(); let s = await ready(f); let n = (try? JSONDecoder().decode([Date].self, from: Data(contentsOf: m.cacheFolder.appendingPathComponent("istekler.json"))).count) ?? 0; say(q, f.passed.count, "/", f.rows.count, "süre", s, "toplam sayfa isteği", n) }
+        let f = m.feed(.popular("trade.welding")); f.load(); await ready(f); say("kaynak", f.passed.count, "/", f.rows.count, f.passed.prefix(3).map(\.title))
+        let b = p.time; await wait(3); say("oynamaya devam", b, p.time)
+        m.play(Item(kind: .video, id: "zzzzzzzzzzz", title: "Olmayan video", channel: "Deneme", seconds: 100, coverID: "zzzzzzzzzzz")); say("uyarı", await until(15) { p.refused }); await grab("31")
+        p.close(); m.path = []; m.library.preferences.theme = "light"; m.applyTheme(); await wait(4); await grab("32")
+        m.path = [.sub("trade.welding")]; await wait(3); await grab("33"); m.path = []; m.showingAbout = true; await grab("34")
+    }
+    private static func signIn() async {
+        for x in NSApp.windows { x.alphaValue = 1; x.orderBack(nil) }
+        m.webTask = .signIn; await wait(3)
+        func webs(_ v: NSView) -> [WKWebView] { (v as? WKWebView).map { [$0] } ?? v.subviews.flatMap(webs) }
+        guard let v = window?.attachedSheet?.contentView, let w = webs(v).first else { return say("web görünümü yok") }
+        w.setValue(false, forKey: "windowOcclusionDetectionEnabled"); await wait(4)
+        say("adres", w.url?.host() ?? "-", w.url?.path() ?? "-", "yükleniyor", w.isLoading, "boy", w.frame.size)
+        say(((try? await w.evaluateJavaScript("document.body.innerText.slice(0,160)")) as? String ?? "-").replacingOccurrences(of: "\n", with: " | ")); await grab("07")
     }
     /// Listeyi saniyede 120 adımla kaydırıp ana iş parçacığının en uzun duraklamalarını ölçer.
     private static func scroll() async {

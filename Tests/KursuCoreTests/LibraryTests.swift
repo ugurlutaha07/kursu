@@ -31,4 +31,12 @@ import Testing
         let old = #"{"v":1,"prefs":{"lang":"en","theme":"dark","strict":true,"covers":true,"rate":1.5},"saved":[{"kind":"list","id":"PL1","title":"L"},{"kind":"video","id":"v","title":"V"}],"hist":{"x":{"item":{"id":"x","title":"X"},"t":5.5,"d":9,"at":1000,"done":false}},"notes":{"x":{"item":{"id":"x","title":"X"},"list":[{"t":3,"x":"n","at":1}]}},"allowed":["q"],"trusted":[],"blocked":[{"id":"UC","name":"N"}]}"#
         let l = Library(electron: Data(old.utf8)); #expect(l?.lists.count == 1 && l?.later.count == 1 && l?.progress["x"]?.time == 5.5 && l?.notebooks["x"]?.notes.count == 1 && l?.preferences.rate == 1.5 && l?.blocked.count == 1)
     }
+
+    @Test func eskiKayitOkunur() throws {
+        var l = Library(); l.addSearch("a"); l.addSearch("b"); l.addSearch("a"); #expect(l.searches == ["a", "b"])
+        l.searches = nil                                   // 2.0 kayıtlarında bu alanlar yoktu
+        let d = try JSONEncoder().encode(l), text = String(decoding: d, as: UTF8.self)
+        #expect(!text.contains("welcomed") && !text.contains("searches"))
+        #expect(try JSONDecoder().decode(Library.self, from: d).preferences == l.preferences)
+    }
 }

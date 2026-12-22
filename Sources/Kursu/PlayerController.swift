@@ -16,10 +16,16 @@ import WebKit
     private(set) var ended = false
     private(set) var loading = false
     private(set) var error: String?
+    /// YouTube oynatmayı reddetti (oturum sınırı, giriş isteği, kaldırılmış video)
+    private(set) var refused = false
+    @ObservationIgnored var onRefused: () -> Void = {}
+    @ObservationIgnored private var moves = 0
     var rate = 1.0
     @ObservationIgnored var onProgress: (Item, Double, Double, Bool) -> Void = { _, _, _, _ in }
     @ObservationIgnored var onWatched: (Double) -> Void = { _ in }
     @ObservationIgnored private var started = false
+    @ObservationIgnored private var ready = false
+    @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var pendingSeek: Double?
     @ObservationIgnored private var lastSave = Date.distantPast
     @ObservationIgnored private var watched = 0.0
@@ -33,7 +39,7 @@ import WebKit
         c.userContentController.addUserScript(WKUserScript(source: Self.reporter, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         c.userContentController.add(Relay(self), name: "kursu")
         let w = WKWebView(frame: .zero, configuration: c)
-        w.navigationDelegate = self; w.uiDelegate = self; w.underPageBackgroundColor = .black; w.setValue(false, forKey: "drawsBackground")
+        w.navigationDelegate = self; w.uiDelegate = self; w.underPageBackgroundColor = .black
         return w
     }()
 
@@ -43,12 +49,33 @@ import WebKit
         save()
         if let queue { self.queue = queue } else if self.queue?.items.contains(where: { $0.id == item.id }) != true { self.queue = nil }
         if current?.id == item.id, started, !ended { seek(start); if paused { toggle() }; return }
-        current = item; time = start; duration = Double(item.seconds); paused = false; isAd = false; ended = false; error = nil; loading = true; started = false; pendingSeek = nil
+        current = item; time = start; duration = Double(item.seconds); paused = false; isAd = false; ended = false; error = nil; refused = false; loading = true; started = false; pendingSeek = nil
+        attempt += 1
+        if ready, moves < 12, webView.url?.path() == "/watch" { moves += 1; move(to: item, at: start, lang: lang) } else { load(item, at: start, lang: lang) }
+    }
+    private func load(_ item: Item, at start: Double, lang: Language) {
+        ready = false; moves = 0                                // arada bir tam yükleme, sayfanın belleğini boşaltır
         var u = URLComponents(string: "https://www.youtube.com/watch")!
         u.queryItems = [.init(name: "v", value: item.id), .init(name: "hl", value: lang.rawValue)] + (start > 5 ? [.init(name: "t", value: "\(Int(start))s")] : [])
         webView.load(URLRequest(url: u.url!))
     }
-    func close() { save(); current = nil; queue = nil; started = false; loading = false; webView.load(URLRequest(url: URL(string: "about:blank")!)) }
+    /// Açık sayfada YouTube'un kendi gezinmesiyle geçilir; sayfa baştan yüklenmez. Yanıt gelmezse olağan yükleme yapılır.
+    private func move(to item: Item, at start: Double, lang: Language) {
+        let mine = attempt
+        Task {
+            let js = """
+            const a=document.querySelector('ytd-app');if(!a)return false;const v=document.querySelector('#movie_player video.html5-main-video');if(v)v.pause();
+            a.dispatchEvent(new CustomEvent('yt-navigate',{bubbles:true,composed:true,detail:{endpoint:{commandMetadata:{webCommandMetadata:{url:'/watch?v='+id,webPageType:'WEB_PAGE_TYPE_WATCH',rootVe:3832}},watchEndpoint:start>5?{videoId:id,startTimeSeconds:start}:{videoId:id}}}}));return true
+            """
+            let sent = try? await webView.callAsyncJavaScript(js, arguments: ["id": item.id, "start": Int(start)], contentWorld: .page) as? Bool
+            if sent == true { for _ in 0..<40 { try? await Task.sleep(for: .milliseconds(100)); if attempt != mine || !loading { return } } }
+            if attempt == mine { load(item, at: start, lang: lang) }
+        }
+    }
+    /// Hesap değişince sayfa yeni oturumla baştan açılır.
+    func accountChanged(lang: Language) { ready = false; guard let i = current, !ended else { return }; let t = time, q = queue; current = nil; play(i, at: t, queue: q, lang: lang) }
+    func pictureInPicture() { run("v.webkitSetPresentationMode&&v.webkitSetPresentationMode(v.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture')") }
+    func close() { save(); attempt += 1; ready = false; current = nil; queue = nil; started = false; loading = false; webView.load(URLRequest(url: URL(string: "about:blank")!)) }
     func toggle() { run("v.paused?v.play():v.pause()") }
     func skip(_ s: Double) { run("p.seekTo(Math.max(0,v.currentTime+(\(s))),true)") }
     func seek(_ t: Double) { if started { run("p.seekTo(\(t),true)"); time = t } else { pendingSeek = t } }
@@ -65,12 +92,18 @@ import WebKit
     fileprivate func receive(_ m: [String: Any]) {
         guard let current else { return }
         let id = m["id"] as? String ?? "", num = { (k: String) in (m[k] as? NSNumber)?.doubleValue ?? 0 }, flag = { (k: String) in (m[k] as? NSNumber)?.boolValue ?? false }
-        let ad = flag("ad")
-        if !id.isEmpty, id != current.id, !ad {                // sayfa kendiliğinden başka videoya geçerse izin verilmez
-            if started, !ended { finish(); webView.load(URLRequest(url: URL(string: "about:blank")!)) }
+        if let status = m["blocked"] as? String {
+            guard loading || started else { return }
+            error = m["reason"] as? String ?? ""; loading = false; paused = true; ready = false; started = false; isAd = false
+            if !refused { refused = true; if status == "UNPLAYABLE" || status == "LOGIN_REQUIRED" { onRefused() } }
             return
         }
-        set(\.isAd, ad); set(\.loading, false)
+        let ad = flag("ad")
+        if !id.isEmpty, id != current.id, !ad {                // sayfa kendiliğinden başka videoya geçerse izin verilmez
+            if started, !ended { finish(); ready = false; webView.load(URLRequest(url: URL(string: "about:blank")!)) }
+            return
+        }
+        set(\.isAd, ad); set(\.loading, false); ready = true
         let e = m["error"] as? String ?? ""; set(\.error, e.isEmpty ? nil : e)
         if ad { return }
         let d = num("d"), t = num("t"); guard d > 0 else { return }
@@ -84,14 +117,14 @@ import WebKit
         if ended { if t < d - 5 && !paused { ended = false } else { return } }
         set(\.time, t)
         if !paused, flag("tick") { watched += 1 }
-        if flag("ended") { finish() } else if lastSave.timeIntervalSinceNow < -10, !paused { save() }
+        if flag("ended") { finish() } else if lastSave.timeIntervalSinceNow < -15, !paused { save() }
     }
     private func finish() { ended = true; paused = true; time = duration; save() }
     private func set<V: Equatable>(_ k: ReferenceWritableKeyPath<PlayerController, V>, _ v: V) { if self[keyPath: k] != v { self[keyPath: k] = v } }
 
     private static let css = """
     html,body{overflow:hidden!important;background:#000!important}
-    #masthead-container,#guide,tp-yt-app-drawer,ytd-mini-guide-renderer,#secondary,#below,#comments,#chat-container{display:none!important}
+    #masthead-container,#guide,tp-yt-app-drawer,ytd-mini-guide-renderer,#secondary,#below,#comments,#chat-container,#cinematics,#cinematics-container,#movie_player .iv-branding,#movie_player .branding-img-container{display:none!important}
     #page-manager{margin:0!important}
     #movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;background:#000!important;border-radius:0!important}
     #movie_player .html5-video-container{width:100%!important;height:100%!important}
@@ -103,7 +136,10 @@ import WebKit
     private static let style = "if(location.hostname==='www.youtube.com'&&location.pathname==='/watch'){const s=document.createElement('style');s.textContent=`\(css)`;document.documentElement.appendChild(s)}"
     /// Otomatik oynatma kapalı tutulur: sıradaki derse kullanıcı karar verir.
     private static let reporter = """
-    if(location.hostname==='www.youtube.com'&&location.pathname==='/watch'){const send=tick=>{const p=document.getElementById('movie_player'),v=p&&p.querySelector('video.html5-main-video');if(!p||!v)return;
+    if(location.hostname==='www.youtube.com'&&location.pathname==='/watch'){const send=tick=>{const p=document.getElementById('movie_player'),v=p&&p.querySelector('video.html5-main-video');if(!p)return;
+    const r=p.getPlayerResponse&&p.getPlayerResponse(),s=r&&r.playabilityStatus;
+    if(s&&s.status&&s.status!=='OK'){const e=document.querySelector('yt-playability-error-supported-renderers'),x=e&&e.innerText.trim();webkit.messageHandlers.kursu.postMessage({blocked:s.status,reason:(x||s.reason||'').slice(0,240)});return}
+    if(!v)return;
     if(!v.kursu){v.kursu=1;for(const e of ['play','pause','seeked','ended','ratechange'])v.addEventListener(e,()=>send(false))}
     const a=p.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');if(a)a.click();const er=p.querySelector('.ytp-error');
     webkit.messageHandlers.kursu.postMessage({tick,id:(p.getVideoData&&p.getVideoData().video_id)||'',ad:p.classList.contains('ad-showing'),t:v.currentTime||0,d:v.duration||0,paused:v.paused,ended:v.ended||(p.getPlayerState&&p.getPlayerState()===0),rate:v.playbackRate,error:er&&er.offsetParent?er.innerText.slice(0,160):''})};setInterval(()=>send(true),1000)}
@@ -136,20 +172,20 @@ extension PlayerController: WKNavigationDelegate, WKUIDelegate {
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: any Error) {
         if (e as NSError).code != NSURLErrorCancelled, (e as NSError).domain == NSURLErrorDomain { loading = false; error = L("Video yüklenemedi. İnternet bağlantını kontrol et.", "The video could not be loaded. Check your internet connection.") }
     }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { if let current { started = false; let t = time, q = queue; self.current = nil; play(current, at: t, queue: q, lang: AppModel.shared.lang) } }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { ready = false; if let current { started = false; let t = time, q = queue; self.current = nil; play(current, at: t, queue: q, lang: AppModel.shared.lang) } }
 }
 
+/// Köşe maskesi yoktur: maske, videonun her karesini fazladan işletir.
 /// Tek web görünümünü izleme ekranı ile küçük oynatıcı arasında taşır; video kesilmez.
 struct PlayerHost: NSViewRepresentable {
     let controller: PlayerController
-    var radius: CGFloat = 12
     final class Box: NSView {
         weak var web: WKWebView?
         override func viewDidMoveToWindow() { if window != nil { claim() } }
         func claim() { guard let web, web.superview !== self else { return }; web.removeFromSuperview(); web.frame = bounds; web.autoresizingMask = [.width, .height]; addSubview(web) }
     }
     func makeNSView(context: Context) -> Box {
-        let b = Box(); b.web = controller.webView; b.wantsLayer = true; b.layer?.backgroundColor = .black; b.layer?.cornerRadius = radius; b.layer?.cornerCurve = .continuous; b.layer?.masksToBounds = true
+        let b = Box(); b.web = controller.webView; b.wantsLayer = true; b.layer?.backgroundColor = .black;
         return b
     }
     func updateNSView(_ b: Box, context: Context) {}

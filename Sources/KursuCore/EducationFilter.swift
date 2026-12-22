@@ -29,7 +29,7 @@ public struct EducationFilter: Sendable {
         let clear = s.strong && !s.soft
         switch category {
         case .unasked: return clear && !rules.strict ? .init(true, .title) : nil
-        case .unknown: return clear ? .init(true, .title) : .init(false, .unknown)
+        case .unknown: return clear || (s.weak && !s.soft && !rules.strict) ? .init(true, .title) : .init(false, .unknown)
         case .named(let name):
             let yes = Verdict(true, .category, name), no = Verdict(false, .category, name), kind = Self.kind(name)
             if kind == .open { return yes }

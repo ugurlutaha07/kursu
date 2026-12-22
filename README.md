@@ -20,13 +20,16 @@ Ekmek yapmayı, gitar çalmayı ya da Python'u öğrenmek için YouTube'a giriyo
 
 ## Neler var
 
-- **Konular.** Dillerden ev tamiratına, yazılımdan belgesele 15 dal ve 115 alt konu. Her birinde en çok izlenenler, başkalarının hazırladığı oynatma listeleri ve bu yılın videoları.
+- **Konular.** Dillerden ev tamiratına, yazılımdan belgesele 18 dal ve 199 alt konu. Her birinde en çok izlenenler, başkalarının hazırladığı oynatma listeleri ve bu yılın videoları.
 - **Eğitim süzgeci.** Sonuçlar YouTube'un kendi kategorisine ve başlığına göre süzülür. Kategori dilden bağımsız olduğu için her dilde çalışır.
 - **Sade izleme.** Öneri, yorum, Shorts ve otomatik oynatma yok. Başka sayfaya geçince video kenar çubuğunda küçük oynatıcıda sürer.
 - **Kitaplık.** Beğeniler, sonra izle, oynatma listeleri, takip ettiğin kanallar ve kendi koleksiyonların. Videoları sürükleyip bırak, sıralarını değiştir.
 - **Dakikalı notlar.** `N` tuşuna bas, yaz. Dakikaya tıklayınca video o ana gider. Notlar Markdown olarak dışa aktarılır.
 - **Tekrar.** Unutmak istemediğin video 1, 7 ve 30 gün sonra yeniden karşına çıkar.
 - **Kaldığın yerden devam.** Yarım kalan videolar açılış ekranında bekler, listelerde neyi bitirdiğin görünür.
+- **Hesabınla izle.** Premium üyeysen giriş yap, videolar reklamsız oynasın. Google uygulama içi girişi kabul etmezse videolar tarayıcında açılabilir.
+- **Küçük pencere.** Video, başka uygulamada çalışırken ekranın köşesinde sürebilir.
+- **Yedek.** Bütün kitaplığını tek dosyaya kaydet, istediğin zaman geri yükle.
 - **Son söz sende.** Yanlış elenen videoyu geri al, bir kanala her zaman izin ver ya da kanalı gizle.
 
 <img src="docs/dal.png" alt="Yazılım dalı" width="860">
@@ -40,7 +43,7 @@ Arama sonuçlarının üstündeki her daire bir sonuçtur: dolan geçti, küçü
 1. Senin seçimlerin (izinli video, izinli ya da gizli kanal) her şeyden önce gelir.
 2. YouTube'un "kurs" olarak işaretlediği listeler geçer.
 3. Başlığından öğretici olduğu açıkça anlaşılanlar geçer.
-4. Kalanların kategorisi YouTube'dan okunur. Eğitim geçer; müzik, oyun ve eğlence elenir; aradakiler için başlığa bakılır.
+4. Kalanlar için kanalın kategorisi YouTube'dan bir kez okunur ve hatırlanır. Eğitim geçer; müzik, oyun ve eğlence elenir; aradakiler için başlığa bakılır.
 
 Elenenler nedeniyle birlikte listenin altında durur. Süzgeç kusursuz değildir, kategoriyi videoyu yükleyen kişi seçer.
 
@@ -56,9 +59,17 @@ Kürsü bağımsız bir projedir; YouTube ya da Google ile bağlantılı değild
 
 ## Kurulum
 
-macOS 14 veya üstü gerekir. Hazır paket [Sürümler](https://github.com/ugurlutaha07/kursu/releases/latest) sayfasındadır. Paket Apple tarafından onaylı değildir; ilk açılışta uyarı çıkarsa Sistem Ayarları › Gizlilik ve Güvenlik bölümünden "Yine de Aç"ı seç.
+macOS 14 veya üstü gerekir. Terminal'e şunu yapıştır, indirip kurar ve açar:
 
-Kaynaktan derlemek için Xcode 26 veya üstü gerekir:
+```bash
+curl -fsSL https://raw.githubusercontent.com/ugurlutaha07/kursu/main/scripts/kur.sh | bash
+```
+
+Terminal kullanmak istemiyorsan [Kursu.dmg](https://github.com/ugurlutaha07/kursu/releases/latest/download/Kursu.dmg) dosyasını indir, Kürsü'yü Uygulamalar klasörüne sürükle. Paket Apple tarafından onaylı olmadığı için ilk açılışta uyarı çıkar; Sistem Ayarları › Gizlilik ve Güvenlik bölümünden "Yine de Aç"ı seç.
+
+### Kaynaktan derlemek
+
+Bunun için Xcode 26 veya üstü gerekir:
 
 ```bash
 git clone https://github.com/ugurlutaha07/kursu.git
@@ -80,6 +91,7 @@ open "dist/Kürsü.app"
 | `⌘L` | Beğen |
 | `⌘N` | Yeni koleksiyon |
 | `⇧⌘→` | Sonraki video |
+| `⇧⌘P` | Küçük pencerede izle |
 | `⌘[` | Geri dön |
 
 ## Yapı
@@ -91,6 +103,10 @@ open "dist/Kürsü.app"
 | `Tests/KursuCoreTests` | Çekirdek testleri |
 
 Yeni bir konu eklemek için [`Topics.swift`](Sources/KursuCore/Topics.swift) dosyasına bir satır, süzgece kendi dilinden sözcük eklemek için [`EducationFilter.swift`](Sources/KursuCore/EducationFilter.swift) dosyasına bakman yeterli.
+
+## Neden ücretsiz
+
+Videolar onları hazırlayanlara ait, yayınlayan da YouTube. Kürsü yalnızca aralarından öğretici olanları bulup sade bir ekranda gösterir. Satılacak bir şey yok: ücret, abonelik ya da uygulamanın kendi reklamı yok.
 
 ## Lisans
 

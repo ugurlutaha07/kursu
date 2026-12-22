@@ -13,7 +13,10 @@ public struct Library: Codable, Sendable, Equatable {
     public struct Review: Codable, Sendable, Equatable { public var item: Item; public var step = 0; public var due: Date }
     public static let reviewDays = [1, 7, 30]
     public struct Channel: Codable, Sendable, Identifiable, Hashable { public var id, name: String; public init(id: String, name: String) { (self.id, self.name) = (id, name) } }
-    public struct Preferences: Codable, Sendable, Equatable { public var language = Language.tr, theme = "system", strict = false, covers = true, rate = 1.0 }
+    public struct Preferences: Codable, Sendable, Equatable { public var language = Language.tr, theme = "system", strict = false, covers = true, rate = 1.0
+        // Sonradan eklenenler isteğe bağlıdır ki eski kayıtlar okunabilsin
+        public var welcomed: Bool?, inBrowser: Bool?
+    }
 
     public var preferences = Preferences()
     public var liked: [Item] = [], later: [Item] = [], lists: [Item] = []
@@ -25,7 +28,11 @@ public struct Library: Codable, Sendable, Equatable {
     public var reviews: [String: Review] = [:]
     public var watched: [String: Double] = [:]             // gün → saniye
 
+    public var searches: [String]?                         // son aramalar, yeniden eskiye
+
     public init() {}
+
+    public mutating func addSearch(_ q: String) { searches = Array(([q] + (searches ?? []).filter { $0 != q }).prefix(12)) }
 
     // MARK: İzleme
     /// Dersi bitmiş saymak için sonuna 30 saniye (kısa videolarda yüzde 5) kalmış olması yeter.

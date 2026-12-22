@@ -15,7 +15,7 @@ private func ok(_ title: String, _ c: Category = .unasked, _ rules: EducationFil
     @Test(arguments: ["Ders Çalışma Müziği 3 saat", "lofi beats to study", "Study with me 4 hours", "Benimle ders çalış"])
     func dersGibiGorunenElenir(_ t: String) { #expect(ok(t, .named("Education")) == false) }
     @Test func kapaliKategoridekiGercekDersGecer() { #expect(ok("Piano lesson 1", .named("Music")) == true); #expect(ok("Chess tutorial: openings", .named("Gaming")) == true); #expect(ok("Ekmek nasıl yapılır", .named("Howto & Style")) == true) }
-    @Test func kategoriOgrenilemezse() { #expect(ok("Kara delikler", .unknown) == false); #expect(ok("Fizik dersi", .unknown) == true) }
+    @Test func kategoriOgrenilemezse() { #expect(ok("Kara delikler", .unknown) == true && ok("Tatil günlüğüm", .unknown) == false); #expect(ok("Fizik dersi", .unknown) == true) }
     @Test func sikiMod() { var r = EducationFilter.Rules(); r.strict = true; #expect(ok("Fizik dersi", .unasked, r) == nil); #expect(ok("Fizik dersi", .named("Education"), r) == true); #expect(ok("Piano lesson", .named("Music"), r) == false) }
     @Test func kullanicininSecimiOnde() {
         var r = EducationFilter.Rules(); r.trusted = ["UC1"]; #expect(ok("x", .named("Music"), r) == true)

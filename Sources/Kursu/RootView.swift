@@ -13,10 +13,23 @@ struct RootView: View {
             .background(Color.desk)
         }
         .searchable(text: $model.query, isPresented: $model.searching, placement: .toolbar, prompt: L("Ne öğrenmek istersen yaz", "Search anything to learn"))
-        .searchSuggestions { ForEach(suggestions) { s in Label(s.name(model.lang), systemImage: s.icon).searchCompletion(s.name(model.lang)) } }
+        .searchSuggestions {
+            if model.query.isEmpty, let recent = model.library.searches, !recent.isEmpty {
+                SwiftUI.Section(L("Son aramalar", "Recent Searches")) { ForEach(recent.prefix(8), id: \.self) { Label($0, systemImage: "clock").searchCompletion($0) } }
+            }
+            ForEach(suggestions) { s in Label(s.name(model.lang), systemImage: s.icon).searchCompletion(s.name(model.lang)) }
+        }
         .onSubmit(of: .search) { model.search(model.query) }
         .overlay(alignment: .bottom) { ToastView() }
         .sheet(isPresented: $model.choosingTopics) { TopicChooser() }
+        .sheet(isPresented: $model.welcoming, onDismiss: { model.library.preferences.welcomed = true }) { WelcomeView() }
+        .sheet(isPresented: $model.showingAbout) { AboutView() }
+        .task {
+            #if DEBUG
+            if Tour.isOn { return }
+            #endif
+            await model.start()
+        }
         .sheet(item: $model.webTask) { WebSheet(task: $0) }
         .background { KeyCatcher() }
     }
@@ -77,7 +90,12 @@ struct Sidebar: View {
             } header: { Text(L("Koleksiyonlar", "Collections")) }
         }
         .listStyle(.sidebar)
-        .safeAreaInset(edge: .bottom) { if player.current != nil, model.path.last != .watch { MiniPlayer() } }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                if player.current != nil, model.path.last != .watch { MiniPlayer() }
+                Divider(); AccountBar()
+            }
+        }
     }
     private func row(_ s: Section, _ title: String, _ icon: String, _ badge: Int = 0) -> some View { Label(title, systemImage: icon).badge(badge).tag(s) }
 }
@@ -114,7 +132,7 @@ struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            PlayerHost(controller: player, radius: 8).aspectRatio(16 / 9, contentMode: .fit)
+            PlayerHost(controller: player).aspectRatio(16 / 9, contentMode: .fit)
             HStack(spacing: 4) {
                 Button { model.showPlayer() } label: { Text(player.current?.title ?? "").font(.callout.weight(.medium)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain).help(L("Videoya dön", "Back to video"))
                 Button(L("Oynat", "Play"), systemImage: player.paused ? "play.fill" : "pause.fill") { player.toggle() }

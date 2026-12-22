@@ -43,7 +43,7 @@ actor ImageLoader {
         if let i = Self.cached(id) { return i }
         if let t = running[id] { return await t.value }
         let t = Task.detached(priority: .userInitiated) { [session] () -> CGImage? in
-            guard let (d, _) = try? await session.data(from: URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg")!), let s = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
+            guard let (d, r) = try? await session.data(from: URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg")!), (r as? HTTPURLResponse)?.statusCode == 200, let s = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
             return CGImageSourceCreateThumbnailAtIndex(s, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: 480] as CFDictionary)
         }
         running[id] = t; let i = await t.value; running[id] = nil
@@ -55,7 +55,7 @@ actor ImageLoader {
 struct Cover: View {
     @Environment(AppModel.self) private var model
     let item: Item
-    var radius: CGFloat = 10
+    var radius = Layout.item
     @State private var image: CGImage?
     private var tag: String { item.kind == .list ? (item.count > 0 ? L("\(item.count) video", "\(item.count) videos") : L("Liste", "Playlist")) : item.seconds > 0 ? clock(item.seconds) : "" }
     var body: some View {
@@ -126,7 +126,7 @@ struct ItemCard: View {
                 Text([item.channel, note ?? views(item.views)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(model.library.preferences.covers ? 0 : 14).background(model.library.preferences.covers ? .clear : Color.paper, in: .rect(cornerRadius: 12, style: .continuous))
+            .padding(model.library.preferences.covers ? 0 : 14).background(model.library.preferences.covers ? .clear : Color.paper, in: .rect(cornerRadius: Layout.item, style: .continuous))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -194,12 +194,15 @@ struct FeedShelf<Extra: View>: View {
 struct GhostCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            RoundedRectangle(cornerRadius: 10, style: .continuous).aspectRatio(16 / 9, contentMode: .fit)
+            RoundedRectangle(cornerRadius: Layout.item, style: .continuous).aspectRatio(16 / 9, contentMode: .fit)
             RoundedRectangle(cornerRadius: 4).frame(height: 13); RoundedRectangle(cornerRadius: 4).frame(width: 110, height: 11)
         }.foregroundStyle(.quaternary).accessibilityHidden(true)
     }
 }
-enum Layout { static let side: CGFloat = 32 }
+enum Layout { static let side: CGFloat = 32
+    /// Tek köşe ölçeği: panelin içindeki satır, panelden iç boşluk kadar küçüktür; böylece köşeler iç içe oturur.
+    static let panel: CGFloat = 16, item: CGFloat = 10, small: CGFloat = 6
+}
 
 /// Yükleniyor, hata ve boş durumlarıyla birlikte tam sayfa liste
 struct FeedGrid: View {

@@ -19,13 +19,18 @@ struct ExploreView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 210, maximum: 360), spacing: 14)], spacing: 14) {
                     ForEach(Topic.tree) { TopicTile(topic: $0) }
                     InterestTile()
+                    SideTile(title: L("Şaşırt beni", "Surprise Me"), text: L("Rastgele bir konu aç", "Open a random topic"), icon: "dice") { model.surprise() }
                 }.padding(.horizontal, Layout.side)
                 ForEach(shelves, id: \.sub.id) { t, s in
                     FeedShelf(title: L("\(s.name(model.lang)): oynatma listeleri", "\(s.name(model.lang)): playlists"), feed: model.feed(.lists(s.id))) {
                         Button(L("Konuyu aç", "Open Topic")) { model.path.append(.sub(s.id)) }.buttonStyle(.plain).foregroundStyle(Color.brand).fontWeight(.medium)
                     }
                 }
-            }.padding(.top, 20).padding(.bottom, 44)
+                HStack(spacing: 6) {
+                    Text(L("Kürsü ücretsiz ve açık kaynaktır. © 2026 Taha Uğurlu, MIT lisansı.", "Kürsü is free and open source. © 2026 Taha Uğurlu, MIT License.")).foregroundStyle(.secondary)
+                    Button(L("Hakkında", "About")) { model.showingAbout = true }.buttonStyle(.plain).foregroundStyle(Color.brand).fontWeight(.medium)
+                }.font(.callout).padding(.horizontal, Layout.side)
+            }.padding(.top, 20).padding(.bottom, 32)
         }
         .navigationTitle(L("Keşfet", "Explore"))
     }
@@ -56,7 +61,7 @@ struct TopicChooser: View {
                                 ForEach(t.subs(model.lang)) { s in
                                     let on = model.library.topics.contains(s.id)
                                     Button { model.toggleTopic(s.id) } label: {
-                                        Label(s.name(model.lang), systemImage: on ? "checkmark" : s.icon).lineLimit(1).fontWeight(.medium).foregroundStyle(on ? .white : .primary).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).background(on ? t.fill : Color.primary.opacity(0.06), in: .rect(cornerRadius: 9, style: .continuous)).contentShape(.rect)
+                                        Label(s.name(model.lang), systemImage: on ? "checkmark" : s.icon).lineLimit(1).fontWeight(.medium).foregroundStyle(on ? .white : .primary).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).background(on ? t.fill : Color.primary.opacity(0.06), in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
                                     }.buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                                 }
                             }
@@ -83,7 +88,7 @@ struct TopicTile: View {
             .background(alignment: .bottomTrailing) {
                 Image(systemName: topic.icon).font(.system(size: 80, weight: .semibold)).foregroundStyle(.white.opacity(0.2)).rotationEffect(.degrees(-10)).offset(x: hover ? 8 : 16, y: hover ? 14 : 24)
             }
-            .background(topic.fill).clipShape(.rect(cornerRadius: 16, style: .continuous)).contentShape(.rect)
+            .background(topic.fill).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).contentShape(.rect)
         }
         .buttonStyle(PressStyle()).onHover { h in withAnimation(.snappy(duration: 0.22)) { hover = h } }
     }
@@ -93,12 +98,18 @@ private struct InterestTile: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         let n = model.library.topics.count
-        Button { model.choosingTopics = true } label: {
+        SideTile(title: L("İlgi alanların", "Your Interests"), text: n == 0 ? L("Seç, bu sayfa sana göre dolsun", "Pick some and this page fills with them") : L("\(n) konu takipte", "Following \(n) topics"), icon: "star") { model.choosingTopics = true }
+    }
+}
+private struct SideTile: View {
+    let title: String, text: String, icon: String, action: () -> Void
+    var body: some View {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(L("İlgi alanların", "Your Interests")).font(.title(23))
-                Text(n == 0 ? L("Seç, bu sayfa sana göre dolsun", "Pick some and this page fills with them") : L("\(n) konu takipte", "Following \(n) topics")).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }.padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116).background(Color.paper, in: .rect(cornerRadius: 16, style: .continuous)).contentShape(.rect)
+                Text(title).font(.title(23)); Text(text).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading); Spacer(minLength: 0)
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116)
+                .background(alignment: .bottomTrailing) { Image(systemName: icon).font(.system(size: 80, weight: .semibold)).foregroundStyle(Color.brand.opacity(0.13)).rotationEffect(.degrees(-10)).offset(x: 16, y: 24) }
+                .background(Color.paper).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).contentShape(.rect)
         }.buttonStyle(PressStyle())
     }
 }
@@ -112,9 +123,9 @@ struct TopicView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 34) {
                     HStack { Text(t.name(model.lang)).font(.title(46)); Spacer() }
-                        .foregroundStyle(.white).padding(.horizontal, Layout.side).padding(.top, 48).padding(.bottom, 22)
+                        .foregroundStyle(.white).padding(.horizontal, 22).padding(.top, 52).padding(.bottom, 18)
                         .background(alignment: .bottomTrailing) { Image(systemName: t.icon).font(.system(size: 190, weight: .semibold)).foregroundStyle(.white.opacity(0.16)).rotationEffect(.degrees(-10)).offset(x: -20, y: 62) }
-                        .background(t.fill).clipped()
+                        .background(t.fill).clipShape(.rect(cornerRadius: Layout.panel, style: .continuous)).padding(.horizontal, Layout.side).padding(.top, 20)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 190, maximum: 300), spacing: 10)], spacing: 10) {
                         ForEach(t.subs(model.lang)) { s in
                             Button { model.path.append(.sub(s.id)) } label: {
@@ -123,7 +134,7 @@ struct TopicView: View {
                                     Text(s.name(model.lang)).fontWeight(.semibold).lineLimit(1)
                                     Spacer(minLength: 0)
                                     if model.library.topics.contains(s.id) { Image(systemName: "star.fill").font(.caption).foregroundStyle(t.tone) }
-                                }.padding(.horizontal, 14).frame(height: 50).background(Color.paper, in: .rect(cornerRadius: 12, style: .continuous)).contentShape(.rect)
+                                }.padding(.horizontal, 14).frame(height: 50).background(Color.paper, in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
                             }.buttonStyle(PressStyle())
                         }
                     }.padding(.horizontal, Layout.side)
@@ -234,7 +245,7 @@ struct PlaylistView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(alignment: .top, spacing: 24) {
-                    if model.library.preferences.covers { Cover(item: full, radius: 12).frame(width: 260).padding(.top, 5) }
+                    if model.library.preferences.covers { Cover(item: full, radius: Layout.item).frame(width: 260).padding(.top, 5) }
                     VStack(alignment: .leading, spacing: 8) {
                         Text(full.title.isEmpty ? " " : full.title).font(.title(30)).lineLimit(3)
                         Text([full.channel, full.count > 0 ? L("\(full.count) video", "\(full.count) videos") : "", lessons.isEmpty || feed.hasMore ? "" : span(Double(lessons.reduce(0) { $0 + $1.seconds }))].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
@@ -249,7 +260,7 @@ struct PlaylistView: View {
                     Spacer(minLength: 0)
                 }
                 if lessons.isEmpty { FeedGrid(feed: feed) } else {
-                    LazyVStack(spacing: 0) { ForEach(Array(lessons.enumerated()), id: \.element.id) { n, i in LessonRow(item: i, number: n + 1) { model.play(i, in: queue) } } }.padding(6).background(Color.paper, in: .rect(cornerRadius: 14, style: .continuous))
+                    LazyVStack(spacing: 0) { ForEach(Array(lessons.enumerated()), id: \.element.id) { n, i in LessonRow(item: i, number: n + 1) { model.play(i, in: queue) } } }.padding(6).background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
                     if feed.hasMore { Button(feed.busy ? L("Yükleniyor", "Loading") : L("Daha fazla göster", "Show More")) { feed.more() }.controlSize(.large).disabled(feed.busy).frame(maxWidth: .infinity) }
                 }
             }.padding(.horizontal, Layout.side).padding(.top, 20).padding(.bottom, 44)
@@ -279,7 +290,7 @@ struct LessonRow: View {
                 Text(item.title).lineLimit(2).multilineTextAlignment(.leading).font(compact ? .callout : .body).fontWeight(current ? .semibold : .regular)
                 Spacer(minLength: 8)
                 if item.seconds > 0 { Text(clock(item.seconds)).font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
-            }.padding(.horizontal, 10).padding(.vertical, compact ? 7 : 9).background(current ? Color.brand.opacity(0.14) : hover ? Color.primary.opacity(0.05) : .clear, in: .rect(cornerRadius: 9, style: .continuous)).contentShape(.rect)
+            }.padding(.horizontal, 10).padding(.vertical, compact ? 7 : 9).background(current ? Color.brand.opacity(0.14) : hover ? Color.primary.opacity(0.05) : .clear, in: .rect(cornerRadius: Layout.item, style: .continuous)).contentShape(.rect)
         }.buttonStyle(.plain).onHover { hover = $0 }.contextMenu { ItemMenu(item: item) }.accessibilityValue(f == 1 ? L("Bitti", "Finished") : "")
     }
 }

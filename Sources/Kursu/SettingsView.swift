@@ -4,7 +4,6 @@ import WebKit
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @State private var signedIn = false
     var body: some View {
         @Bindable var model = model
         Form {
@@ -22,13 +21,16 @@ struct SettingsView: View {
             }
             SwiftUI.Section(L("YouTube hesabı", "YouTube Account")) {
                 LabeledContent {
-                    if signedIn { Button(L("Çıkış yap", "Sign Out")) { Task { await signOut() } } } else { Button(L("Giriş yap", "Sign In")) { NSApp.keyWindow?.close(); model.webTask = .signIn } }
-                } label: { Text(signedIn ? L("Giriş yapıldı", "Signed In") : L("Giriş yapılmadı", "Not Signed In")); Text(signedIn ? L("Premium üyeliğin varsa videolar reklamsız oynar.", "With Premium, videos play without ads.") : L("Giriş yapmadan da kullanabilirsin. Reklamlar YouTube'daki gibi oynar.", "You can use Kürsü without signing in. Ads play as they do on YouTube.")) }
+                    if model.signedIn { Button(L("Çıkış yap", "Sign Out")) { Task { await model.signOut() } } } else { Button(L("Giriş yap", "Sign In")) { NSApp.keyWindow?.close(); model.webTask = .signIn } }
+                } label: { Text(model.signedIn ? L("Giriş yapıldı", "Signed In") : L("Giriş yapılmadı", "Not Signed In")); Text(L("Premium üyeliğin varsa videolar reklamsız oynar.", "With Premium, videos play without ads.")) }
+                Toggle(isOn: Binding { model.library.preferences.inBrowser == true } set: { model.library.preferences.inBrowser = $0 }) { Text(L("Videoları tarayıcımda aç", "Open Videos in My Browser")); Text(L("Zaten giriş yaptığın tarayıcı kullanılır. Notlar ve kaldığın yer kaydedilmez.", "Uses the browser you are already signed in to. Notes and progress are not saved.")) }
             }
-            SwiftUI.Section { Text(L("Kürsü bağımsız bir projedir; YouTube veya Google ile bağlantılı değildir.", "Kürsü is an independent project, not affiliated with YouTube or Google.")).font(.callout).foregroundStyle(.secondary) }
+            SwiftUI.Section(L("Kitaplığın", "Your Library")) {
+                LabeledContent { Button(L("Yedekle", "Back Up")) { model.exportLibrary() }; Button(L("Geri yükle", "Restore")) { model.importLibrary() } } label: { Text(L("Yedek", "Backup")); Text(L("Beğenilerin, notların ve koleksiyonların tek dosyada.", "Your likes, notes and collections in one file.")) }
+                if model.library.searches?.isEmpty == false { LabeledContent(L("Son aramalar", "Recent Searches")) { Button(L("Temizle", "Clear")) { model.library.searches = nil } } }
+            }
         }
         .formStyle(.grouped).frame(width: 560, height: 560)
-        .task { signedIn = await WKWebsiteDataStore.default().httpCookieStore.allCookies().contains { $0.name == "SAPISID" && $0.domain.hasSuffix("youtube.com") } }
         .onChange(of: model.library.preferences.theme) { model.applyTheme() }
         .onChange(of: model.library.preferences.strict) { model.dropFeeds(); model.path = [] }
         .onChange(of: model.library.preferences.language) { model.dropFeeds(); model.path = [] }
@@ -38,10 +40,6 @@ struct SettingsView: View {
             LabeledContent(title) { VStack(alignment: .trailing) { ForEach(model.library[keyPath: key]) { c in HStack { Text(c.name); Button(L("Kaldır", "Remove"), systemImage: "xmark") { model.library[keyPath: key].removeAll { $0.id == c.id }; model.dropFeeds() }.labelStyle(.iconOnly).buttonStyle(.borderless) } } } }
         }
     }
-    private func signOut() async {
-        let s = WKWebsiteDataStore.default(); model.player.close()
-        await s.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast); signedIn = false
-    }
 }
 
 /// YouTube'un ve Google'ın kendi sayfaları: giriş, çerez seçimi, doğrulama
@@ -50,11 +48,26 @@ struct WebSheet: View {
     @Environment(\.dismiss) private var dismiss
     let task: AppModel.WebTask
     @State private var host = ""
+    @State private var refused = false
+    private func visited(_ u: URL) {
+        host = u.host() ?? ""
+        guard task == .signIn else { return }
+        if u.path().contains("/rejected") { refused = true; return }
+        if host == "www.youtube.com" { Task { await model.checkAccount(); if model.signedIn { dismiss(); model.say(L("Hesabın bağlandı", "Your account is connected")) } } }
+    }
     var body: some View {
         VStack(spacing: 0) {
             HStack { Text(host.isEmpty ? L("Yükleniyor", "Loading") : L("Şu an \(host) sayfasındasın", "You are on \(host)")).foregroundStyle(.secondary); Spacer(); Button(L("Bitti", "Done")) { Task { await finish() } }.keyboardShortcut(.defaultAction) }.padding(14)
             Divider()
-            Web(url: url, host: $host)
+            if refused {
+                ContentUnavailableView { Label(L("Google bu pencerede girişi kabul etmedi", "Google refused sign-in in this window"), systemImage: "person.crop.circle.badge.xmark") } description: { Text(L("Google bazı hesaplarda uygulama içi girişe izin vermiyor. Premium'unu kullanmak için videoları zaten giriş yaptığın tarayıcıda açabilirsin.", "For some accounts Google does not allow sign-in inside apps. To use your Premium, you can open videos in the browser you are already signed in to.")) } actions: {
+                    Button(L("Videoları tarayıcımda aç", "Open Videos in My Browser")) { model.library.preferences.inBrowser = true; dismiss(); model.say(L("Videolar tarayıcında açılacak", "Videos will open in your browser")) }.buttonStyle(.borderedProminent)
+                    Button(L("Yeniden dene", "Try Again")) { refused = false }
+                }
+            } else {
+                Web(url: url, visited: visited)
+                if task == .signIn { Divider(); Text(L("Şifreni yalnızca Google'ın kendi sayfası görür, Kürsü görmez. Geçiş anahtarı sorulursa \"Başka bir yöntem dene\" deyip şifrenle gir.", "Only Google's own page sees your password, Kürsü does not. If it asks for a passkey, choose \"Try another way\" and use your password.")).font(.callout).foregroundStyle(.secondary).padding(12) }
+            }
         }.frame(width: 880, height: 640)
     }
     private var url: URL {
@@ -65,18 +78,23 @@ struct WebSheet: View {
             for c in await WKWebsiteDataStore.default().httpCookieStore.allCookies() where c.domain.hasSuffix("youtube.com") { model.client.cookies.setCookie(c) }
             model.reload()
         }
-        dismiss()
+        await model.checkAccount(); dismiss()
     }
     private struct Web: NSViewRepresentable {
         let url: URL
-        @Binding var host: String
+        let visited: (URL) -> Void
         final class Guide: NSObject, WKNavigationDelegate {
-            var update: (String) -> Void = { _ in }
-            func webView(_ w: WKWebView, didCommit n: WKNavigation!) { update(w.url?.host() ?? "") }
+            var update: (URL) -> Void = { _ in }
+            var watch: NSKeyValueObservation?
+            func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if let u = w.url { update(u) } }
             func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction) async -> WKNavigationActionPolicy { a.targetFrame?.isMainFrame != false && a.request.url.map(PlayerController.isYouTube) == false ? .cancel : .allow }
         }
         func makeCoordinator() -> Guide { Guide() }
-        func makeNSView(context: Context) -> WKWebView { let w = WKWebView(); context.coordinator.update = { host = $0 }; w.navigationDelegate = context.coordinator; w.load(URLRequest(url: url)); return w }
+        func makeNSView(context: Context) -> WKWebView { let w = WKWebView()
+            #if DEBUG
+            if Tour.isOn { w.setValue(false, forKey: "windowOcclusionDetectionEnabled") }
+            #endif
+            context.coordinator.update = visited; context.coordinator.watch = w.observe(\.url) { [weak c = context.coordinator] w, _ in MainActor.assumeIsolated { if let u = w.url { c?.update(u) } } }; w.navigationDelegate = context.coordinator; w.load(URLRequest(url: url)); return w }
         func updateNSView(_ w: WKWebView, context: Context) {}
     }
 }

@@ -8,6 +8,7 @@ public final class YouTubeClient: Sendable {
     private let session: URLSession, home = "https://www.youtube.com"
     public let cookies: HTTPCookieStorage
     private let categories: CategoryCache
+    private let ration: Ration
 
     public init(userAgent: String, cacheFolder: URL) {
         let c = URLSessionConfiguration.default
@@ -16,6 +17,7 @@ public final class YouTubeClient: Sendable {
         cookies = c.httpCookieStorage ?? .shared
         session = URLSession(configuration: c)
         categories = CategoryCache(file: cacheFolder.appendingPathComponent("kategoriler.json"))
+        ration = Ration(file: cacheFolder.appendingPathComponent("istekler.json"))
     }
 
     public func search(_ q: String, scope: Scope = .all, lang: Language) async throws -> Page {
@@ -50,14 +52,22 @@ public final class YouTubeClient: Sendable {
         return (Item(id: id, title: s("title"), channel: s("author"), channelID: s("channelId"), seconds: Int(s("lengthSeconds")) ?? 0, views: Int(s("viewCount")) ?? 0), name.map(Category.named) ?? .unknown)
     }
     /// Videonun kategorisi. Sayfanın tamamı beklenmez, bilgi görülünce indirme kesilir.
-    public func category(_ id: String) async throws -> Category {
+    /// Aynı kanalın videoları genelde aynı kategoridedir; bu yüzden kanal başına bir kez sorulur ve hatırlanır.
+    public func category(_ id: String, channel: String = "") async throws -> Category {
+        let shared = channel.isEmpty ? nil : "kanal:" + channel
         if let known = await categories.get(id) { return .named(known) }
+        if let shared, let known = await categories.get(shared) { return .named(known) }
+        guard await ration.take() else { return .unknown }
         let scanner = CategoryScanner(), task = session.dataTask(with: request("/watch", [.init(name: "v", value: id), .init(name: "hl", value: "en")], .en))
         let name = try await withTaskCancellationHandler { try await scanner.run(task) } onCancel: { task.cancel() }
         guard let name else { return .unknown }
         await categories.set(id, name)
+        if let shared { await categories.set(shared, name) }
         return .named(name)
     }
+
+    /// YouTube oynatmayı durdurduysa bir saat boyunca hiçbir kategori sorulmaz.
+    public func rest() async { await ration.rest() }
 
     private func request(_ path: String, _ query: [URLQueryItem], _ lang: Language) -> URLRequest {
         var u = URLComponents(string: home + path)!; u.queryItems = query
@@ -85,6 +95,24 @@ public final class YouTubeClient: Sendable {
         let meta = o["metadata"] as? [String: Any], info = (meta?["playlistMetadataRenderer"] ?? meta?["channelMetadataRenderer"]) as? [String: Any]
         return Page(title: info?["title"] as? String ?? "", items: found.items, next: found.token.flatMap { t in context.map { Continuation(endpoint: endpoint, token: t, context: $0) } })
     }
+}
+
+/// İzleme sayfası isteklerinin saatlik payı. YouTube kısa sürede çok sayfa isteyen oturumda oynatmayı durdurur;
+/// süzgeç bu sınıra yaklaşmasın diye istekler sayılır, sayaç uygulama kapanınca da korunur.
+public actor Ration {
+    private let limit: Int, file: URL?
+    private var used: [Date], resting = Date.distantPast
+    public init(limit: Int = 60, file: URL? = nil) {
+        self.limit = limit; self.file = file
+        used = file.flatMap { try? JSONDecoder().decode([Date].self, from: Data(contentsOf: $0)) } ?? []
+    }
+    public func take(now: Date = .now) -> Bool {
+        used.removeAll { now.timeIntervalSince($0) > 3600 || $0 > now }
+        guard now >= resting, used.count < limit else { return false }
+        used.append(now); if let file { try? JSONEncoder().encode(used).write(to: file, options: .atomic) }
+        return true
+    }
+    public func rest(now: Date = .now) { resting = now + 3600 }
 }
 
 /// Akan sayfada `"category":"..."` bilgisini arar.

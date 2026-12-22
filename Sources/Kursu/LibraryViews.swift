@@ -88,12 +88,12 @@ struct ReviewScreen: View {
             VStack(spacing: 0) {
                 ForEach(l, id: \.item.id) { r in
                     HStack(spacing: 14) {
-                        Button { model.play(r.item, at: 0) } label: { HStack(spacing: 14) { if model.library.preferences.covers { Cover(item: r.item, radius: 7).frame(width: 104) }; VStack(alignment: .leading, spacing: 2) { Text(r.item.title).fontWeight(.semibold).lineLimit(2); Text(note(r)).font(.callout).foregroundStyle(.secondary) }; Spacer(minLength: 0) }.contentShape(.rect) }.buttonStyle(.plain)
+                        Button { model.play(r.item, at: 0) } label: { HStack(spacing: 14) { if model.library.preferences.covers { Cover(item: r.item, radius: Layout.small).frame(width: 104) }; VStack(alignment: .leading, spacing: 2) { Text(r.item.title).fontWeight(.semibold).lineLimit(2); Text(note(r)).font(.callout).foregroundStyle(.secondary) }; Spacer(minLength: 0) }.contentShape(.rect) }.buttonStyle(.plain)
                         if today { Button(L("Hatırlıyorum", "I Remember")) { model.library.reviewed(r.item.id) } }
                         Button(L("Çıkar", "Remove"), systemImage: "xmark") { model.library.reviews[r.item.id] = nil }.labelStyle(.iconOnly).buttonStyle(.borderless).tint(.secondary)
                     }.padding(10)
                 }
-            }.background(Color.paper, in: .rect(cornerRadius: 14, style: .continuous))
+            }.background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
         }
     }
     private func note(_ r: Library.Review) -> String {
@@ -120,7 +120,7 @@ struct CollectionScreen: View {
                         ForEach(c.items) { i in
                             HStack(spacing: 14) {
                                 Image(systemName: "line.3.horizontal").foregroundStyle(.tertiary).accessibilityHidden(true)
-                                if model.library.preferences.covers { Cover(item: i, radius: 7).frame(width: 118) }
+                                if model.library.preferences.covers { Cover(item: i, radius: Layout.small).frame(width: 118) }
                                 VStack(alignment: .leading, spacing: 2) { Text(i.title).fontWeight(.semibold).lineLimit(2); Text(i.channel).font(.callout).foregroundStyle(.secondary) }
                                 Spacer(minLength: 8)
                                 if model.library.progress[i.id]?.done == true { Image(systemName: "checkmark.circle.fill").foregroundStyle(.secondary).accessibilityLabel(L("Bitti", "Finished")) }
@@ -168,7 +168,7 @@ struct NotesScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) { VStack(alignment: .leading, spacing: 1) { Text(b.item.title).font(.headline); Text(b.item.channel).font(.callout).foregroundStyle(.secondary) }; Spacer(); Button(L("Dışa aktar", "Export")) { export(b.item.id) } }.padding(.bottom, 4)
                     ForEach(b.notes) { n in Divider(); NoteRow(note: n) { model.play(b.item, at: Double(n.time)) } delete: { model.library.removeNote(n.id, from: b.item.id) } }
-                }.padding(18).background(Color.paper, in: .rect(cornerRadius: 14, style: .continuous))
+                }.padding(18).background(Color.paper, in: .rect(cornerRadius: Layout.panel, style: .continuous))
             }
         }
     }
