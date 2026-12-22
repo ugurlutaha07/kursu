@@ -17,6 +17,8 @@ Browse lessons, documentaries and how to videos by topic. The rest stays out of 
 
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fugurlutaha07.github.io%2Fkursu%2Findirme-en.json&style=flat-square)](https://github.com/ugurlutaha07/kursu/releases) ![Free](https://img.shields.io/badge/price-free-2ea44f?style=flat-square) ![No sign up](https://img.shields.io/badge/sign%20up-not%20needed-C2315A?style=flat-square) ![MIT](https://img.shields.io/badge/license-MIT-555555?style=flat-square)
 
+Using it? [Say hello](https://github.com/ugurlutaha07/kursu/discussions/1) and tell me what you use it for and what is missing.
+
 <br>
 
 <a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-en.mp4"><img src="docs/tanitim-en.webp" alt="Kürsü in 35 seconds: pick a topic, watch, take notes, review" width="860"></a>

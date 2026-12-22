@@ -17,6 +17,8 @@ Türkçe &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Tanıtım sayfas
 
 [![İndirme sayısı](https://img.shields.io/endpoint?url=https%3A%2F%2Fugurlutaha07.github.io%2Fkursu%2Findirme-tr.json&style=flat-square)](https://github.com/ugurlutaha07/kursu/releases) ![Ücretsiz](https://img.shields.io/badge/fiyat-%C3%BCcretsiz-2ea44f?style=flat-square) ![Kayıt gerekmez](https://img.shields.io/badge/kay%C4%B1t-gerekmez-C2315A?style=flat-square) ![MIT](https://img.shields.io/badge/lisans-MIT-555555?style=flat-square)
 
+Kullanıyorsan [merhaba de](https://github.com/ugurlutaha07/kursu/discussions/1): ne için kullandığını ve neyin eksik olduğunu yaz.
+
 <br>
 
 <a href="https://ugurlutaha07.github.io/kursu/gorsel/kursu-tr.mp4"><img src="docs/tanitim-tr.webp" alt="Kürsü'nün 35 saniyelik tanıtımı: konu seç, izle, not al, tekrar et" width="860"></a>
