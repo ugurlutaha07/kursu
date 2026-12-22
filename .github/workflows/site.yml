@@ -2,7 +2,8 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "web/**", "scripts/tanitim.js", "scripts/site.js", ".github/workflows/site.yml"]
+    paths: ["site/**", "web/**", "scripts/tanitim.js", "scripts/site.js", "scripts/sayac.js", ".github/workflows/site.yml"]
+  schedule: [{cron: "23 */6 * * *"}]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node scripts/site.js && node scripts/tanitim.js
+      - run: node scripts/sayac.js
+        env: {GH_TOKEN: "${{ github.token }}"}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: site}
