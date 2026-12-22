@@ -1,33 +1,17 @@
 name: Sürüm
-on: {push: {tags: ['v*']}}
-permissions: {contents: write}
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
 jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - {os: macos-latest, platform: darwin, arch: arm64}
-          - {os: macos-latest, platform: darwin, arch: x64}
-          - {os: windows-latest, platform: win32, arch: x64}
-          - {os: ubuntu-latest, platform: linux, arch: x64}
-    runs-on: ${{ matrix.os }}
-    env: {NAME: "Kursu-${{ matrix.platform }}-${{ matrix.arch }}"}
+  release:
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22, cache: npm}
-      - run: npm ci
-      - run: npm test
-      - run: node scripts/package.js ${{ matrix.platform }} ${{ matrix.arch }}
-      - if: matrix.platform == 'darwin'
-        run: ditto -c -k --keepParent dist/*/*.app "$NAME.zip"
-      - if: matrix.platform == 'win32'
-        shell: pwsh
-        run: Compress-Archive -Path (Get-ChildItem dist -Directory)[0].FullName -DestinationPath "$env:NAME.zip"
-      - if: matrix.platform == 'linux'
-        run: tar -czf "$NAME.tar.gz" -C dist .
-      - shell: bash
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          gh release create "$GITHUB_REF_NAME" --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes || true
-          gh release upload "$GITHUB_REF_NAME" "$NAME".* --clobber
+      - run: swift test
+      - run: VERSION="${GITHUB_REF_NAME#v}" ./scripts/paketle.sh
+      - run: ditto -c -k --keepParent "dist/Kürsü.app" Kursu-macOS.zip
+      - run: gh release create "$GITHUB_REF_NAME" Kursu-macOS.zip --title "Kürsü ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
