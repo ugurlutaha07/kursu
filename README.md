@@ -180,6 +180,26 @@ Tarayıcılar YouTube'da doğrudan aramaya izin vermediği için iPhone sürüm�
 
 </details>
 
+## Sık sorulanlar
+
+**Ücretli mi, üyelik gerekiyor mu?**<br>
+Hayır. Ücret, abonelik ya da kayıt yok. İndirip açman yeterli.
+
+**Hangisini indireceğim?**<br>
+Bilgisayarın Windows ise Windows, Apple ise Mac düğmesine bas. Android telefonda Android, iPhone ve iPad'de iPhone düğmesini kullan. Uygulama kurmak istemezsen tarayıcı uzantısı da aynı işi görür.
+
+**Reklamları kaldırıyor mu?**<br>
+Hayır. Reklamlar YouTube'da nasılsa öyle oynar, çünkü videoları hazırlayanlar bu gelirle üretiyor. Premium üyeysen hesabınla giriş yapmayı deneyebilirsin.
+
+**Video indirebilir miyim?**<br>
+Hayır. Kürsü videoları yalnızca bulur ve oynatır, bu yüzden internet gerekir.
+
+**Çocuğuma verebilir miyim?**<br>
+Kürsü bir çocuk koruma uygulaması değildir. Dikkat dağıtanları azaltır, ama süzgeç arada yanılabilir.
+
+**Yeni sürümü nasıl alırım?**<br>
+Bu sayfadan yeniden indirip eskisinin üstüne kur. Kitaplığın ve notların silinmez; yine de önce Ayarlar'dan yedek almak iyi olur.
+
 Bir şey çalışmazsa [buradan yaz](https://github.com/ugurlutaha07/kursu/issues); hangi cihazda olduğunu eklemen yeterli. İşine yararsa sağ üstten yıldız bırak, başkaları da bulabilsin.
 
 <br>

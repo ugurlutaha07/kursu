@@ -1,8 +1,8 @@
 name: Sürüm
-# "v2.2.0" gibi bir etiket gönderilince bütün paketleri derler ve sürümü yayınlar.
+# Elle başlatılır: önce "v2.3.0" gibi bir etiket gönder, sonra o etiketi seçip çalıştır.
+# Bütün paketleri derler ve sürümü yayınlar. ANDROID_ANAHTAR ve ANDROID_PAROLA sırları gerekir.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 env:

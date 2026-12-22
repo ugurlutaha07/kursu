@@ -180,6 +180,26 @@ Browsers do not allow searching YouTube directly, so the iPhone version searches
 
 </details>
 
+## Common questions
+
+**Does it cost anything? Do I need an account?**<br>
+No. There is no price, subscription or sign up. Download it and open it.
+
+**Which one do I download?**<br>
+Choose Windows for a Windows computer and Mac for an Apple computer. Use Android on an Android phone, and iPhone on an iPhone or iPad. If you would rather not install an app, the browser extension does the same job.
+
+**Does it remove ads?**<br>
+No. Ads play as they do on YouTube, because they pay the people who make the videos. If you have Premium, you can try signing in with your account.
+
+**Can I download videos?**<br>
+No. Kürsü only finds and plays videos, so you need an internet connection.
+
+**Can I give it to my child?**<br>
+Kürsü is not a parental control app. It removes distractions, but the filter can be wrong now and then.
+
+**How do I get a new version?**<br>
+Download it from this page again and install it over the old one. Your library and notes are kept, though a backup from Settings first is a good idea.
+
 If something does not work, [tell me here](https://github.com/ugurlutaha07/kursu/issues), and mention which device you use. If it helps you, leave a star at the top right so others can find it.
 
 <br>
