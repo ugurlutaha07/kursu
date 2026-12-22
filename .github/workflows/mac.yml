@@ -1,0 +1,21 @@
+name: Mac testi
+# Mac sunucuları sınırlı: yalnız Mac kodu değişince çalışır
+on:
+  push:
+    branches: [main]
+    paths: [Sources/**, Tests/**, Package.swift, .github/workflows/mac.yml]
+  pull_request:
+    paths: [Sources/**, Tests/**, Package.swift, .github/workflows/mac.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build
+      - run: swift test
